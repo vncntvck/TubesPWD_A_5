@@ -1,7 +1,140 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
-"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
 
+<head>
+    <title>Pengaturan Profil | CARIEZ</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/ui-polish.css" />
+    <link rel="stylesheet" href="css/profile.css" />
+</head>
+
+<body>
+    <header class="navbar" id="navbar">
+        <a href="index.xhtml" class="nav__logo">
+            <img src="Img/logo/Logo CARIEZ.png" alt="CARIEZ" />
+        </a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Buka menu">&#9776;</button>
+        <nav class="nav-menu" id="navMenu">
+            <a href="catalog.xhtml">KOLEKSI MOBIL</a>
+            <a href="#">SIMULASI KREDIT</a>
+            <a href="#tentang">ABOUT US</a>
+        </nav>
+        <div class="nav-actions">
+            <form class="nav-search" id="navSearch" action="catalog.xhtml" method="get" role="search">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <label class="visually-hidden" for="navSearchInput">Cari mobil</label>
+                <input type="search" id="navSearchInput" name="q" placeholder="Cari mobil..." autocomplete="off" />
+            </form>
+            <a href="login.xhtml" class="nav-action nav-login" aria-label="Login" title="Login">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M5 21a7 7 0 0 1 14 0" />
+                </svg>
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <div class="profile-page">
+            <header class="page-header">
+                <h1>Pengaturan Profil</h1>
+                <p>Kelola informasi akun dan preferensi CARIEZ Anda</p>
+            </header>
+
+            <div class="profile-layout">
+                <aside class="settings-sidebar" aria-label="Navigasi pengaturan profil">
+                    <nav class="settings-nav">
+                        <a href="profile.xhtml" class="nav-link nav-link--active" aria-current="page">Profil</a>
+                        <a href="riwayat_pembelian.xhtml" class="nav-link">Riwayat Pembelian</a>
+                        <a href="kelola_keamanan.xhtml" class="nav-link">Keamanan &amp; Autentikasi</a>
+                        <a href="#keluar" class="nav-link nav-link--danger">Hapus / Keluar Akun</a>
+                    </nav>
+                </aside>
+
+                <main class="profile-panel" id="profil">
+                    <h2 class="panel-title">Profil Saya</h2>
+
+                    <section class="identity-card" aria-label="Ringkasan profil">
+                        <div class="identity-user">
+                            <div class="avatar" aria-hidden="true">BS</div>
+                            <div class="identity-copy">
+                                <div class="identity-name">
+                                    <strong>Budi Santoso</strong>
+                                </div>
+                                <p>budi.santoso@email.com</p>
+                                <p>Jl. Metro Pondok Indah No. 12, Jakarta Selatan</p>
+                            </div>
+                        </div>
+                        <button class="edit-button" type="button" aria-label="Edit profil">Edit <span
+                                aria-hidden="true">&#9998;</span></button>
+                    </section>
+
+                    <section class="details-card" id="informasi-pribadi" aria-labelledby="personal-heading">
+                        <div class="card-heading">
+                            <h3 id="personal-heading">Informasi Pribadi</h3>
+                            <button class="edit-button" type="button" aria-label="Edit informasi pribadi">Edit <span
+                                    aria-hidden="true">&#9998;</span></button>
+                        </div>
+                        <div class="field-grid">
+                            <div class="field">
+                                <label for="first-name">Nama Depan</label>
+                                <input id="first-name" type="text" value="Budi" readonly="readonly" />
+                            </div>
+                            <div class="field">
+                                <label for="last-name">Nama Belakang</label>
+                                <input id="last-name" type="text" value="Santoso" readonly="readonly" />
+                            </div>
+                            <div class="field">
+                                <label for="email">Alamat Email</label>
+                                <input id="email" type="email" value="budi.santoso@email.com" readonly="readonly" />
+                            </div>
+                            <div class="field">
+                                <label for="phone">Nomor Telepon / WhatsApp</label>
+                                <input id="phone" type="tel" value="+62 812-8829-1092" readonly="readonly" />
+                            </div>
+                        </div>
+                    </section>
+
+                </main>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            <div class="site-footer__top">
+                <div class="site-footer__brand">
+                    <a href="index.xhtml" class="site-footer__logo">CARIEZ</a>
+                    <p class="site-footer__tagline">Find your drive. Define your character.</p>
+                </div>
+                <section class="site-footer__column" aria-label="Informasi showroom">
+                    <h2>Showroom</h2>
+                    <address>Jl. Arvino Malaya No. 88,<br />Kawasan Singa Hartono,<br />Yogyakarta, Indonesia</address>
+                </section>
+                <section class="site-footer__column" aria-label="Informasi janji temu">
+                    <h2>Buat janji</h2>
+                    <a href="tel:018100000000">0181-0000-0000</a>
+                    <a href="mailto:hi@cariez.com">hi@cariez.com</a>
+                </section>
+            </div>
+            <div class="site-footer__bottom">
+                <p>&#169; <span id="tahun">2026</span> CARIEZ. All rights reserved.</p>
+                <nav class="site-footer__links" aria-label="Tautan footer">
+                    <a href="#">Kebijakan</a><span aria-hidden="true">|</span>
+                    <a href="#">Syarat</a><span aria-hidden="true">|</span>
+                    <a href="#">Showroom</a>
+                </nav>
+            </div>
+        </div>
+    </footer>
+</body>
 
 </html>

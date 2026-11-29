@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
+
+<head>
+    <title>Keamanan &amp; Autentikasi | CARIEZ</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/ui-polish.css" />
+    <link rel="stylesheet" href="css/profile.css" />
+    <link rel="stylesheet" href="css/keamanan.css" />
+</head>
+
+<body>
+    <header class="navbar" id="navbar">
+        <a href="index.xhtml" class="nav__logo">
+            <img src="Img/logo/Logo CARIEZ.png" alt="CARIEZ" />
+        </a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka menu">&#9776;</button>
+        <nav class="nav-menu" id="navMenu">
+            <a href="catalog.xhtml">KOLEKSI MOBIL</a>
+            <a href="#">SIMULASI KREDIT</a>
+            <a href="aboutUs.xhtml">ABOUT US</a>
+        </nav>
+        <div class="nav-actions">
+            <form class="nav-search" id="navSearch" action="catalog.xhtml" method="get" role="search">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <label class="visually-hidden" for="navSearchInput">Cari mobil</label>
+                <input type="search" id="navSearchInput" name="q" placeholder="Cari mobil..." autocomplete="off" />
+            </form>
+            <a href="login.xhtml" class="nav-action nav-login" aria-label="Login" title="Login">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+                    stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                    aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M5 21a7 7 0 0 1 14 0" />
+                </svg>
+            </a>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <div class="profile-page security-page">
+            <header class="page-header">
+                <h1>Keamanan &amp; Autentikasi</h1>
+                <p>Kelola keamanan akun, kata sandi, dan proteksi akses CARIEZ Anda.</p>
+            </header>
+
+            <div class="profile-layout">
+                <aside class="settings-sidebar" aria-label="Navigasi pengaturan profil">
+                    <nav class="settings-nav">
+                        <a href="profile.xhtml" class="nav-link">Profil</a>
+                        <a href="riwayat_pembelian.xhtml" class="nav-link">Riwayat Pembelian</a>
+                        <a href="kelola_keamanan.xhtml" class="nav-link nav-link--active" aria-current="page">
+                            Keamanan &amp; Autentikasi
+                        </a>
+                        <a href="#keluar" class="nav-link nav-link--danger">Hapus / Keluar Akun</a>
+                    </nav>
+                </aside>
+
+                <section class="profile-panel security-panel" aria-labelledby="security-title">
+                    <h2 class="panel-title" id="security-title">Keamanan Akun</h2>
+
+                    <section class="security-card" aria-labelledby="password-title">
+                        <div class="security-card__heading">
+                            <h3 id="password-title">Manajemen Kata Sandi</h3>
+                        </div>
+                        <div class="password-fields">
+                            <div class="security-field">
+                                <label for="current-password">Kata Sandi Saat Ini</label>
+                                <input id="current-password" type="password" autocomplete="current-password"
+                                    placeholder="••••••••••••" />
+                            </div>
+                            <div class="security-field">
+                                <label for="new-password">Kata Sandi Baru</label>
+                                <input id="new-password" type="password" autocomplete="new-password"
+                                    placeholder="Masukkan kata sandi baru" />
+                            </div>
+                            <div class="security-field">
+                                <label for="confirm-password">Konfirmasi Kata Sandi</label>
+                                <input id="confirm-password" type="password" autocomplete="new-password"
+                                    placeholder="Konfirmasi kata sandi" />
+                            </div>
+                        </div>
+                        <div class="security-actions">
+                            <span class="security-status">
+                                <span class="security-status__check" aria-hidden="true">&#10003;</span>
+                                Sangat aman (Very secure)
+                            </span>
+                            <button class="security-button" type="button">Simpan kata sandi baru</button>
+                        </div>
+                    </section>
+
+                    <section class="security-card" aria-labelledby="two-factor-title">
+                        <div class="security-card__heading">
+                            <h3 id="two-factor-title">Autentikasi Dua Langkah (2FA)</h3>
+                            <p>Tambahkan lapisan perlindungan ekstra untuk akun CARIEZ Anda.</p>
+                        </div>
+                        <div class="two-factor-row">
+                            <span class="security-icon" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                    <path d="M12 3 19 6v5c0 4.7-3 8-7 10-4-2-7-5.3-7-10V6l7-3z" />
+                                    <path d="m9 12 2 2 4-4" />
+                                </svg>
+                            </span>
+                            <span class="two-factor-copy">
+                                <strong>Aktifkan 2FA (Google Authenticator / SMS)</strong>
+                                <p>Verifikasi kode OTP saat login di perangkat baru.</p>
+                            </span>
+                            <label class="toggle-switch">
+                                <input type="checkbox" name="two-factor" />
+                                <span class="toggle-switch__track"></span>
+                                <span class="visually-hidden">Aktifkan autentikasi dua langkah</span>
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="security-card" aria-labelledby="sessions-title">
+                        <div class="security-card__heading">
+                            <h3 id="sessions-title">Sesi Aktif &amp; Perangkat Terhubung</h3>
+                            <p>Daftar perangkat yang saat ini memiliki akses ke akun CARIEZ Anda.</p>
+                        </div>
+                        <div class="session-list">
+                            <div class="session-row">
+                                <span class="device-icon" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                        <rect x="3" y="4" width="18" height="13" rx="2" />
+                                        <path d="M8 21h8m-4-4v4" />
+                                    </svg>
+                                </span>
+                                <span class="device-copy">
+                                    <strong>MacBook Pro</strong>
+                                    <p>Jakarta, ID · 2 jam yang lalu</p>
+                                </span>
+                                <button class="session-action session-action--current" type="button">Sesi Saat Ini</button>
+                            </div>
+                            <div class="session-row">
+                                <span class="device-icon" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                        <rect x="6" y="2.5" width="12" height="19" rx="2" />
+                                        <path d="M10 18.5h4" />
+                                    </svg>
+                                </span>
+                                <span class="device-copy">
+                                    <strong>iPhone 15 Pro Max</strong>
+                                    <p>Jakarta, ID · 1 hari yang lalu</p>
+                                </span>
+                                <button class="session-action session-action--logout" type="button">Keluar Sesi</button>
+                            </div>
+                            <div class="session-row">
+                                <span class="device-icon" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                        <rect x="3" y="4" width="18" height="13" rx="2" />
+                                        <path d="M8 21h8m-4-4v4" />
+                                    </svg>
+                                </span>
+                                <span class="device-copy">
+                                    <strong>Windows PC</strong>
+                                    <p>Surabaya, ID · 3 hari yang lalu</p>
+                                </span>
+                                <button class="session-action session-action--logout" type="button">Keluar Sesi</button>
+                            </div>
+                        </div>
+                    </section>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            <div class="site-footer__top">
+                <div class="site-footer__brand">
+                    <a href="index.xhtml" class="site-footer__logo">CARIEZ</a>
+                    <p class="site-footer__tagline">Find your drive. Define your character.</p>
+                </div>
+                <section class="site-footer__column" aria-label="Informasi showroom">
+                    <h2>Showroom</h2>
+                    <address>Jl. Arvino Malaya No. 88,<br />Kawasan Singa Hartono,<br />Yogyakarta, Indonesia</address>
+                </section>
+                <section class="site-footer__column" aria-label="Informasi janji temu">
+                    <h2>Buat janji</h2>
+                    <a href="tel:018100000000">0181-0000-0000</a>
+                    <a href="mailto:hi@cariez.com">hi@cariez.com</a>
+                </section>
+            </div>
+            <div class="site-footer__bottom">
+                <p>&#169; <span>2026</span> CARIEZ. All rights reserved.</p>
+                <nav class="site-footer__links" aria-label="Tautan footer">
+                    <a href="#">Kebijakan</a><span aria-hidden="true">|</span>
+                    <a href="#">Syarat</a><span aria-hidden="true">|</span>
+                    <a href="#">Showroom</a>
+                </nav>
+            </div>
+        </div>
+    </footer>
+</body>
+
+</html>

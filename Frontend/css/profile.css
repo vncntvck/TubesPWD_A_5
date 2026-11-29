@@ -1,0 +1,507 @@
+:root {
+    --ink: #172033;
+    --muted: #8290a5;
+    --line: #e9edf4;
+    --page-bg: #f6f7fb;
+    --accent: #f6bd4b;
+    --accent-soft: #fffaf0;
+    --danger: #dc3e45;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 320px;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--page-bg);
+    color: var(--ink);
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 10px;
+    line-height: 1.45;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+.profile-page {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 18px 8px 36px 16px;
+}
+
+.page-header {
+    margin-bottom: 16px;
+}
+
+.page-header h1,
+.page-header p,
+.panel-title,
+.card-heading h3 {
+    margin: 0;
+}
+
+.page-header h1 {
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -.025em;
+}
+
+.page-header p {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 7px;
+}
+
+.profile-layout {
+    display: grid;
+    grid-template-columns: 130px minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+}
+
+.settings-sidebar,
+.profile-panel {
+    border: 1px solid #f0f2f7;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.settings-sidebar {
+    padding: 6px 7px 9px;
+}
+
+.settings-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.nav-link {
+    display: flex;
+    min-height: 19px;
+    align-items: center;
+    padding: 4px 7px;
+    border-radius: 7px;
+    color: #48566c;
+    font-size: 6.4px;
+    font-weight: 500;
+    line-height: 1.3;
+    text-decoration: none;
+    transition: background-color .15s ease, color .15s ease;
+}
+
+.nav-link:hover {
+    background: #f7f8fb;
+}
+
+.nav-link--active {
+    background: var(--accent-soft);
+    color: #8d5a12;
+}
+
+.nav-link--danger {
+    margin-top: 2px;
+    color: var(--danger);
+}
+
+.profile-panel {
+    min-width: 0;
+    padding: 18px 19px;
+}
+
+.panel-title {
+    margin-bottom: 13px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+
+.identity-card,
+.details-card {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+}
+
+.identity-card {
+    display: flex;
+    min-height: 55px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 9px;
+}
+
+.identity-user {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 7px;
+}
+
+.avatar {
+    display: grid;
+    width: 29px;
+    height: 29px;
+    flex: 0 0 29px;
+    place-items: center;
+    overflow: hidden;
+    border: 1px solid #e8ebef;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #dce8e7 0 40%, #45666a 41% 68%, #c88965 69% 100%);
+    color: #fff;
+    font-size: 7px;
+    font-weight: 700;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, .35);
+}
+
+.identity-copy {
+    min-width: 0;
+}
+
+.identity-name {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.identity-name strong {
+    font-size: 7px;
+    font-weight: 700;
+}
+
+.identity-copy p {
+    overflow: hidden;
+    margin: 1px 0 0;
+    color: var(--muted);
+    font-size: 5.7px;
+    line-height: 1.35;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.edit-button {
+    display: inline-flex;
+    min-height: 15px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 2px 6px;
+    border: 1px solid #edf0f5;
+    border-radius: 5px;
+    background: #fff;
+    color: #607087;
+    font-size: 6px;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.edit-button:hover {
+    border-color: #cbd4e1;
+    background: #fafbfc;
+}
+
+.details-card {
+    margin-top: 13px;
+    padding: 10px;
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+}
+
+.card-heading h3 {
+    font-size: 7px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.field-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 7px;
+}
+
+.field {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.field label {
+    color: #40506a;
+    font-size: 5.6px;
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+.field input {
+    width: 100%;
+    height: 19px;
+    min-width: 0;
+    padding: 0 7px;
+    border: 1px solid #e8edf4;
+    border-radius: 6px;
+    outline: none;
+    background: #fbfcfe;
+    color: #526179;
+    font-size: 6.2px;
+    line-height: 1.2;
+}
+
+@media (min-width: 760px) {
+    .profile-page {
+        padding: 30px 32px 42px;
+    }
+
+    .page-header {
+        margin-bottom: 16px;
+    }
+
+    .page-header h1 {
+        font-size: 25px;
+    }
+
+    .page-header p {
+        margin-top: 5px;
+        font-size: 12px;
+    }
+
+    .profile-layout {
+        grid-template-columns: 220px minmax(0, 1fr);
+        gap: 24px;
+    }
+
+    .settings-sidebar {
+        padding: 13px;
+    }
+
+    .settings-nav {
+        gap: 5px;
+    }
+
+    .nav-link {
+        min-height: 38px;
+        padding: 9px 11px;
+        border-radius: 8px;
+        font-size: 12px;
+    }
+
+    .nav-link--danger {
+        margin-top: 5px;
+    }
+
+    .profile-panel {
+        padding: 26px;
+    }
+
+    .panel-title {
+        margin-bottom: 20px;
+        font-size: 20px;
+    }
+
+    .identity-card,
+    .details-card {
+        border-radius: 13px;
+    }
+
+    .identity-card {
+        min-height: 88px;
+        gap: 14px;
+        padding: 15px 17px;
+    }
+
+    .identity-user {
+        gap: 12px;
+    }
+
+    .avatar {
+        width: 52px;
+        height: 52px;
+        flex-basis: 52px;
+        font-size: 12px;
+    }
+
+    .identity-name {
+        gap: 7px;
+    }
+
+    .identity-name strong {
+        font-size: 12px;
+    }
+
+    .membership-badge {
+        padding: 3px 6px;
+        font-size: 9px;
+    }
+
+    .identity-copy p {
+        margin-top: 3px;
+        font-size: 10px;
+    }
+
+    .edit-button {
+        min-height: 27px;
+        gap: 5px;
+        padding: 5px 9px;
+        border-radius: 6px;
+        font-size: 10px;
+    }
+
+    .details-card {
+        margin-top: 17px;
+        padding: 17px;
+    }
+
+    .card-heading {
+        margin-bottom: 13px;
+    }
+
+    .card-heading h3 {
+        font-size: 12px;
+    }
+
+    .field-grid {
+        gap: 12px 14px;
+    }
+
+    .field {
+        gap: 5px;
+    }
+
+    .field label {
+        font-size: 10px;
+    }
+
+    .field input {
+        height: 38px;
+        padding: 0 11px;
+        border-radius: 8px;
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 520px) {
+    .profile-page {
+        padding: 20px 16px 32px;
+    }
+
+    .page-header {
+        margin-bottom: 16px;
+    }
+
+    .page-header h1 {
+        font-size: 20px;
+    }
+
+    .page-header p {
+        font-size: 10px;
+    }
+
+    .profile-layout {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .settings-sidebar {
+        padding: 8px;
+    }
+
+    .settings-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 4px;
+    }
+
+    .nav-link {
+        min-height: 32px;
+        padding: 7px 8px;
+        font-size: 9px;
+    }
+
+    .profile-panel {
+        padding: 14px;
+    }
+
+    .panel-title {
+        margin-bottom: 13px;
+        font-size: 16px;
+    }
+
+    .identity-card {
+        min-height: 62px;
+        padding: 9px;
+    }
+
+    .avatar {
+        width: 36px;
+        height: 36px;
+        flex-basis: 36px;
+        font-size: 9px;
+    }
+
+    .identity-name strong {
+        font-size: 9px;
+    }
+
+    .identity-copy p {
+        font-size: 7px;
+    }
+
+    .membership-badge {
+        font-size: 6px;
+    }
+
+    .details-card {
+        margin-top: 13px;
+        padding: 10px;
+    }
+
+    .card-heading h3 {
+        font-size: 9px;
+    }
+
+    .field-grid {
+        gap: 8px;
+    }
+
+    .field label {
+        font-size: 8px;
+    }
+
+    .field input {
+        height: 30px;
+        padding: 0 8px;
+        font-size: 8px;
+    }
+
+    .edit-button {
+        min-height: 22px;
+        padding: 4px 7px;
+        font-size: 8px;
+    }
+}
+
+@media (max-width: 380px) {
+    .field-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .identity-copy p:last-child {
+        max-width: 190px;
+    }
+}
