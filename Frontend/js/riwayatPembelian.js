@@ -4,6 +4,26 @@
     var list = document.getElementById('historyList');
     var message = document.getElementById('historyMessage');
     var refresh = document.getElementById('refreshHistory');
+    var search = document.getElementById('historySearch');
+    var period = document.getElementById('historyPeriod');
+    var statusButtons = document.querySelectorAll('[data-history-status]');
+    var filterCounts = {
+        all: document.getElementById('historyCountAll'),
+        unpaid: document.getElementById('historyCountUnpaid'),
+        paid: document.getElementById('historyCountPaid')
+    };
+    var summary = {
+        total: document.getElementById('historyTotal'),
+        totalDetail: document.getElementById('historyTotalDetail'),
+        paid: document.getElementById('historyPaid'),
+        paidDetail: document.getElementById('historyPaidDetail'),
+        balance: document.getElementById('historyBalance'),
+        balanceDetail: document.getElementById('historyBalanceDetail')
+    };
+    var transactions = [];
+    var paymentsByOrder = Object.create(null);
+    var installmentsByOrder = Object.create(null);
+    var activeStatus = 'all';
 
     function element(tag, className, text) {
         var node = document.createElement(tag);
@@ -27,19 +47,76 @@
     function labelStatus(status) {
         return element('span', 'history-status', status || 'Menunggu');
     }
-    function render(transactions, payments, installments) {
+    function orderPaymentSummary(transaction, paymentsByOrder) {
+        var orderPayments = paymentsByOrder[String(transaction.id_transaksi)] || [];
+        var terbayar = orderPayments.filter(function (payment) { return payment.status === 'Dikonfirmasi'; })
+            .reduce(function (sum, payment) { return sum + Number(payment.jumlah_pembayaran || 0); }, 0);
+        return {
+            payments: orderPayments,
+            pending: orderPayments.some(function (payment) { return payment.status === 'Menunggu'; }),
+            remaining: Math.max(0, Number(transaction.total_harga || 0) - terbayar)
+        };
+    }
+    function renderSummary(transactions, paymentsByOrder) {
+        var lunas = 0;
+        var belumLunas = 0;
+        var sisaTotal = 0;
+        transactions.forEach(function (transaction) {
+            var paymentSummary = orderPaymentSummary(transaction, paymentsByOrder);
+            if (paymentSummary.remaining <= 0) lunas += 1;
+            else {
+                belumLunas += 1;
+                sisaTotal += paymentSummary.remaining;
+            }
+        });
+        summary.total.textContent = transactions.length + ' mobil';
+        summary.totalDetail.textContent = 'Semua ' + transactions.length + ' pesanan Anda';
+        summary.paid.textContent = lunas + ' mobil';
+        summary.paidDetail.textContent = 'Pembayaran selesai untuk ' + lunas + ' mobil';
+        summary.balance.textContent = rupiah(sisaTotal);
+        summary.balanceDetail.textContent = 'Dari ' + belumLunas + ' mobil belum lunas';
+    }
+    function transactionDate(value) {
+        if (typeof value !== 'string' || !value.trim()) return null;
+        var parsed = new Date(value.trim().replace(' ', 'T'));
+        return Number.isNaN(parsed.getTime()) ? null : parsed;
+    }
+    function matchesSearchAndPeriod(transaction) {
+        var query = search.value.trim().toLowerCase();
+        if (query) {
+            var orderId = String(transaction.id_transaksi);
+            var orderNumber = 'crz-' + orderId.padStart(5, '0');
+            var unit = [transaction.merek, transaction.model, transaction.varian].filter(Boolean).join(' ')
+                || 'Unit #' + transaction.id_mobil;
+            if ((unit + ' ' + orderId + ' ' + orderNumber).toLowerCase().indexOf(query) === -1) return false;
+        }
+        if (period.value === 'all') return true;
+        var date = transactionDate(transaction.tanggal_transaksi);
+        if (!date) return false;
+        var now = new Date();
+        if (period.value === 'year') return date.getFullYear() === now.getFullYear();
+        var days = Number(period.value);
+        return Number.isFinite(days) && date.getTime() >= now.getTime() - days * 24 * 60 * 60 * 1000;
+    }
+    function updateFilterCounts(baseTransactions) {
+        var paid = 0;
+        baseTransactions.forEach(function (transaction) {
+            if (orderPaymentSummary(transaction, paymentsByOrder).remaining <= 0) paid += 1;
+        });
+        filterCounts.all.textContent = String(baseTransactions.length);
+        filterCounts.paid.textContent = String(paid);
+        filterCounts.unpaid.textContent = String(baseTransactions.length - paid);
+    }
+    function renderHistory(filteredTransactions) {
         list.textContent = '';
-        if (!transactions.length) {
-            list.appendChild(element('div', 'history-empty', 'Belum ada pesanan pada akun ini.'));
-            message.textContent = 'Riwayat berhasil dimuat.';
+        if (!filteredTransactions.length) {
+            var emptyMessage = transactions.length ? 'Tidak ada pesanan yang cocok dengan filter.' : 'Belum ada pesanan pada akun ini.';
+            list.appendChild(element('div', 'history-empty', emptyMessage));
+            message.textContent = transactions.length ? '0 pesanan ditemukan.' : 'Riwayat berhasil dimuat.';
             return;
         }
-        var paymentsByOrder = Object.create(null);
-        var installmentsByOrder = Object.create(null);
-        payments.forEach(function (payment) { (paymentsByOrder[payment.id_transaksi] || (paymentsByOrder[payment.id_transaksi] = [])).push(payment); });
-        installments.forEach(function (row) { (installmentsByOrder[row.id_transaksi] || (installmentsByOrder[row.id_transaksi] = [])).push(row); });
 
-        transactions.forEach(function (transaction) {
+        filteredTransactions.forEach(function (transaction) {
             var orderId = String(transaction.id_transaksi);
             var card = element('article', 'history-card');
             var top = element('div', 'history-card__top');
@@ -54,18 +131,15 @@
             var costs = element('div', 'history-card__costs');
             costs.appendChild(element('p', '', 'Total pesanan: ' + rupiah(transaction.total_harga)));
             costs.appendChild(element('p', '', 'Uang muka: ' + rupiah(transaction.uang_muka)));
-            var orderPayments = paymentsByOrder[orderId] || [];
-            var terbayar = orderPayments.filter(function (payment) { return payment.status === 'Dikonfirmasi'; })
-                .reduce(function (sum, payment) { return sum + Number(payment.jumlah_pembayaran || 0); }, 0);
-            var menunggu = orderPayments.some(function (payment) { return payment.status === 'Menunggu'; });
-            var sisa = Math.max(0, Number(transaction.total_harga || 0) - terbayar);
-            costs.appendChild(element('p', '', menunggu ? 'Pembayaran menunggu verifikasi' : (sisa <= 0 ? 'Pembayaran: Lunas' : 'Sisa tagihan: ' + rupiah(sisa))));
+            var paymentSummary = orderPaymentSummary(transaction, paymentsByOrder);
+            var sisa = paymentSummary.remaining;
+            costs.appendChild(element('p', '', paymentSummary.pending ? 'Pembayaran menunggu verifikasi' : (sisa <= 0 ? 'Pembayaran: Lunas' : 'Sisa tagihan: ' + rupiah(sisa))));
             card.appendChild(costs);
 
             var paymentSection = element('section', 'history-subsection');
             paymentSection.appendChild(element('h4', '', 'Pembayaran'));
-            if (!orderPayments.length) paymentSection.appendChild(element('p', 'history-muted', 'Belum ada catatan pembayaran.'));
-            else orderPayments.forEach(function (payment) {
+            if (!paymentSummary.payments.length) paymentSection.appendChild(element('p', 'history-muted', 'Belum ada catatan pembayaran.'));
+            else paymentSummary.payments.forEach(function (payment) {
                 var row = element('div', 'history-row');
                 row.appendChild(element('span', '', rupiah(payment.jumlah_pembayaran) + ' · ' + (payment.metode_pembayaran || 'Metode belum diisi')));
                 row.appendChild(labelStatus(payment.status));
@@ -100,23 +174,65 @@
             var link = element('a', 'history-order-link', 'Lihat ringkasan pesanan');
             link.href = 'ringkasanPembayaran.xhtml?' + new URLSearchParams({ order: orderId, car: String(transaction.id_mobil) }).toString();
             card.appendChild(link);
-            if (sisa > 0 && !menunggu && transaction.status !== 'Dibatalkan') {
+            if (sisa > 0 && !paymentSummary.pending && transaction.status !== 'Dibatalkan') {
                 var payLink = element('a', 'history-order-link', 'Bayar / lanjutkan pembayaran');
                 payLink.href = 'pembayaran.xhtml?' + new URLSearchParams({ order: orderId, car: String(transaction.id_mobil) }).toString();
                 card.appendChild(payLink);
             }
             list.appendChild(card);
         });
-        message.textContent = transactions.length + ' pesanan ditemukan.';
+        message.textContent = filteredTransactions.length + ' pesanan ditemukan.';
+    }
+    function applyFilters() {
+        var baseTransactions = transactions.filter(matchesSearchAndPeriod);
+        updateFilterCounts(baseTransactions);
+        var filteredTransactions = baseTransactions.filter(function (transaction) {
+            var isPaid = orderPaymentSummary(transaction, paymentsByOrder).remaining <= 0;
+            return activeStatus === 'all' || (activeStatus === 'paid' ? isPaid : !isPaid);
+        });
+        renderHistory(filteredTransactions);
+    }
+    function render(dataTransactions, payments, installments) {
+        transactions = dataTransactions;
+        paymentsByOrder = Object.create(null);
+        installmentsByOrder = Object.create(null);
+        payments.forEach(function (payment) { (paymentsByOrder[payment.id_transaksi] || (paymentsByOrder[payment.id_transaksi] = [])).push(payment); });
+        installments.forEach(function (row) { (installmentsByOrder[row.id_transaksi] || (installmentsByOrder[row.id_transaksi] = [])).push(row); });
+        renderSummary(transactions, paymentsByOrder);
+        applyFilters();
     }
     function load() {
         message.textContent = 'Memuat riwayat…';
+        summary.total.textContent = '—';
+        summary.totalDetail.textContent = 'Memuat ringkasan…';
+        summary.paid.textContent = '—';
+        summary.paidDetail.textContent = 'Memuat ringkasan…';
+        summary.balance.textContent = '—';
+        summary.balanceDetail.textContent = 'Memuat ringkasan…';
         if (refresh) refresh.disabled = true;
         Promise.all([request('transaksi.php'), request('pembayaran.php'), request('cicilan.php')])
             .then(function (data) { render(data[0], data[1], data[2]); })
-            .catch(function (error) { if (message) message.textContent = error.message || 'Riwayat gagal dimuat. Silakan coba lagi.'; })
+            .catch(function (error) {
+                summary.totalDetail.textContent = 'Ringkasan tidak dapat dimuat.';
+                summary.paidDetail.textContent = 'Ringkasan tidak dapat dimuat.';
+                summary.balanceDetail.textContent = 'Ringkasan tidak dapat dimuat.';
+                if (message) message.textContent = error.message || 'Riwayat gagal dimuat. Silakan coba lagi.';
+            })
             .finally(function () { if (refresh) refresh.disabled = false; });
     }
+    statusButtons.forEach(function (button) {
+        button.addEventListener('click', function () {
+            activeStatus = button.getAttribute('data-history-status');
+            statusButtons.forEach(function (item) {
+                var active = item === button;
+                item.classList.toggle('is-active', active);
+                item.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            applyFilters();
+        });
+    });
+    search.addEventListener('input', applyFilters);
+    period.addEventListener('change', applyFilters);
     if (refresh) refresh.addEventListener('click', load);
     var logout = document.getElementById('userLogoutLink');
     if (logout) logout.addEventListener('click', function (event) { event.preventDefault(); window.AuthGuard.logout(); });

@@ -26,13 +26,57 @@
         <header class="page-header"><h1>Riwayat Pembelian</h1><p>Pesanan, pembayaran, dan jadwal cicilan yang terhubung dengan akun Anda.</p></header>
         <div class="profile-layout">
             <aside class="settings-sidebar" aria-label="Navigasi akun"><nav class="settings-nav">
-                <a href="profile.xhtml" class="nav-link">Profil</a>
-                <a href="riwayat_pembelian.xhtml" class="nav-link nav-link--active" aria-current="page">Riwayat Pembelian</a>
-                <a href="kelola_keamanan.xhtml" class="nav-link">Keamanan &amp; Autentikasi</a>
-                <a href="login.xhtml" class="nav-link nav-link--danger" id="userLogoutLink">Keluar Akun</a>
+                <a href="profile.xhtml" class="nav-link">
+                    <svg class="settings-nav__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" /><path d="M5 21a7 7 0 0 1 14 0" /></svg>
+                    <span>Profil</span>
+                </a>
+                <a href="riwayat_pembelian.xhtml" class="nav-link nav-link--active" aria-current="page">
+                    <svg class="settings-nav__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
+                    <span>Riwayat Pembelian</span>
+                </a>
+                <a href="kelola_keamanan.xhtml" class="nav-link">
+                    <svg class="settings-nav__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 19 6v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" /><path d="m9 12 2 2 4-4" /></svg>
+                    <span>Keamanan &amp; Autentikasi</span>
+                </a>
+                <a href="login.xhtml" class="nav-link nav-link--danger" id="userLogoutLink">
+                    <svg class="settings-nav__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 17 5-5-5-5M15 12H3" /><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" /></svg>
+                    <span>Keluar Akun</span>
+                </a>
             </nav></aside>
             <section class="profile-panel history-panel" aria-labelledby="historyTitle">
+                <section class="history-summary" aria-label="Ringkasan pembelian" aria-live="polite">
+                    <article class="history-summary__card">
+                        <h3>Total pembelian</h3>
+                        <p class="history-summary__value" id="historyTotal">—</p>
+                        <p class="history-summary__detail" id="historyTotalDetail">Memuat ringkasan…</p>
+                    </article>
+                    <article class="history-summary__card">
+                        <h3>Sudah lunas</h3>
+                        <p class="history-summary__value" id="historyPaid">—</p>
+                        <p class="history-summary__detail" id="historyPaidDetail">Memuat ringkasan…</p>
+                    </article>
+                    <article class="history-summary__card history-summary__card--balance">
+                        <h3>Sisa tagihan</h3>
+                        <p class="history-summary__value" id="historyBalance">—</p>
+                        <p class="history-summary__detail" id="historyBalanceDetail">Memuat ringkasan…</p>
+                    </article>
+                </section>
                 <div class="history-heading"><div><h2 id="historyTitle">Pesanan Saya</h2><p id="historyMessage" role="status" aria-live="polite">Memuat riwayat…</p></div><button id="refreshHistory" type="button" class="history-refresh">Perbarui</button></div>
+                <div class="history-filters" aria-label="Filter riwayat pembelian">
+                    <div class="history-filter__statuses" role="group" aria-label="Filter status pembayaran">
+                        <button class="history-filter__button is-active" type="button" data-history-status="all" aria-pressed="true">Semua (<span id="historyCountAll">0</span>)</button>
+                        <button class="history-filter__button" type="button" data-history-status="unpaid" aria-pressed="false">Belum lunas (<span id="historyCountUnpaid">0</span>)</button>
+                        <button class="history-filter__button" type="button" data-history-status="paid" aria-pressed="false">Sudah lunas (<span id="historyCountPaid">0</span>)</button>
+                    </div>
+                    <input class="history-filter__search" id="historySearch" type="search" placeholder="Cari mobil atau nomor pesanan" aria-label="Cari mobil atau nomor pesanan" />
+                    <select class="history-filter__period" id="historyPeriod" aria-label="Filter periode pesanan">
+                        <option value="all">Semua periode</option>
+                        <option value="30">30 hari terakhir</option>
+                        <option value="90">3 bulan terakhir</option>
+                        <option value="180">6 bulan terakhir</option>
+                        <option value="year">Tahun ini</option>
+                    </select>
+                </div>
                 <div id="historyList" class="history-list"></div>
             </section>
         </div>
