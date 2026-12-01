@@ -9,8 +9,8 @@
     <link rel="stylesheet"
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" />
     <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/ui-polish.css" />
     <link rel="stylesheet" href="css/profile.css" />
+    <link rel="stylesheet" href="css/ui-polish.css" />
     <style type="text/css">html.auth-pending body { visibility: hidden; } .profile-edit-form[hidden] { display: none; } .profile-message { min-height: 1.4em; } .profile-message.is-error { color: #b42318; } .profile-message.is-success { color: #16794b; }</style>
     <script src="js/authGuard.js" defer="defer"></script>
     <script src="js/main.js" defer="defer"></script>
@@ -36,6 +36,12 @@
                 </svg>
                 <label class="visually-hidden" for="navSearchInput">Cari mobil</label>
                 <input type="search" id="navSearchInput" name="q" placeholder="Cari mobil..." autocomplete="off" />
+                <button type="submit" class="nav-search__submit" aria-label="Cari mobil">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                </button>
             </form>
             <a href="profile.xhtml" class="nav-action nav-login" aria-label="Profil akun" title="Profil akun">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

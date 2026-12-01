@@ -461,8 +461,7 @@
     }
 
     [
-        ['btnTestDrive', 'Test Drive'], ['btnKonsultasi', 'Konsultasi'],
-        ['btnBrosur', 'Brosur'], ['btnSpecs', 'Brosur']
+        ['btnTestDrive', 'Test Drive'], ['btnKonsultasi', 'Konsultasi']
     ].forEach(function (binding) {
         var button = document.getElementById(binding[0]);
         if (!button) return;
@@ -506,6 +505,224 @@
             if (inquiryMessage) inquiryMessage.textContent = error.message || 'Permintaan gagal dikirim.';
         }).finally(function () { if (inquirySubmit) inquirySubmit.disabled = false; });
     });
+
+    /* Digital brochure preview and request logging. */
+    var brochureModal = document.getElementById('brochureModal');
+    var brochureMessage = document.getElementById('brochureLogMessage');
+    var brochureRetry = null;
+    var brochureContext = null;
+    var brochureBusy = false;
+
+    function formatBrochurePrice(value) {
+        var amount = Number(value);
+        return Number.isFinite(amount) ? 'Rp ' + amount.toLocaleString('id-ID') : 'Belum tersedia';
+    }
+
+    function renderBrochure(mobil) {
+        var name = [mobil.merek, mobil.model].filter(hasValue).join(' ') || 'Mobil #' + mobil.id_mobil;
+        var completeName = [name, mobil.varian].filter(hasValue).join(' ');
+        document.getElementById('brochureTitle').textContent = completeName;
+        document.getElementById('brochureBrandModel').textContent = (mobil.merek || 'CARIEZ') + ' · ' + (mobil.kategori || 'Koleksi showroom');
+        document.getElementById('brochureSubtitle').textContent = [mobil.tahun_produksi ? 'Tahun ' + mobil.tahun_produksi : '', mobil.kondisi || '', mobil.plat || ''].filter(Boolean).join(' · ');
+        var issued = document.getElementById('brochureIssueDate');
+        if (issued) {
+            issued.dateTime = new Date().toISOString().slice(0, 10);
+            issued.textContent = new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'long', year: 'numeric' }).format(new Date());
+        }
+        var status = document.getElementById('brochureAvailability');
+        if (status) {
+            status.textContent = 'Status unit: ' + (mobil.status || 'Belum diketahui');
+            status.className = 'brochure-unit-status ' + (mobil.status === 'Tersedia' ? 'is-available' : 'is-unavailable');
+        }
+        var image = document.getElementById('brochureImage');
+        if (image) {
+            var path = typeof mobil.foto_utama === 'string' ? mobil.foto_utama.replace(/\\/g, '/') : '';
+            if (!path || path.indexOf('..') !== -1 || /^(?:[a-z]+:|\/)/i.test(path)) path = DEFAULT_IMG;
+            var resolved = new URL(path, window.location.href);
+            image.onerror = function () { image.onerror = null; image.src = DEFAULT_IMG; };
+            image.src = resolved.href;
+            image.alt = completeName;
+        }
+
+        var promo = !!mobil.promo_active && Number(mobil.effective_discount_amount) > 0;
+        var badge = document.getElementById('brochurePromoBadge');
+        var original = document.getElementById('brochureOriginalPrice');
+        var saving = document.getElementById('brochureSaving');
+        var netPrice = document.getElementById('brochureNetPrice');
+        if (badge) {
+            badge.hidden = !promo;
+            badge.textContent = promo ? ((mobil.promo_label || 'PROMO AKTIF') + ' · HEMAT ' + Number(mobil.effective_discount_percent).toLocaleString('id-ID') + '%') : '';
+        }
+        if (original) {
+            original.hidden = !promo;
+            original.textContent = promo ? formatBrochurePrice(mobil.harga) : '';
+        }
+        if (saving) {
+            saving.hidden = !promo;
+            saving.textContent = promo ? 'Hemat ' + formatBrochurePrice(mobil.effective_discount_amount) : '';
+        }
+        if (netPrice) netPrice.textContent = formatBrochurePrice(promo ? mobil.discounted_price : mobil.harga);
+        var monthly = document.getElementById('brochureMonthly');
+        if (monthly) monthly.textContent = 'Estimasi angsuran: ' + formatBrochurePrice(mobil.estimated_monthly_payment) + ' / bulan · DP 30%, tenor 48 bulan.';
+        var promoNote = document.getElementById('brochurePromoNote');
+        if (promoNote) promoNote.textContent = promo
+            ? (mobil.promo_label || 'Promo aktif') + '. Syarat promo mengikuti ketentuan showroom. Informasi garansi mengikuti dokumen resmi unit.'
+            : 'Belum ada diskon aktif untuk unit ini. Informasi garansi mengikuti dokumen resmi unit dari showroom.';
+
+        var specs = document.getElementById('brochureSpecs');
+        if (specs) {
+            specs.textContent = '';
+            [
+                ['Transmisi', mobil.jenis_transmisi], ['Bahan bakar', mobil.bahan_bakar || 'Belum tersedia'],
+                ['Kondisi', mobil.kondisi], ['Jarak tempuh', hasValue(mobil.kilometer) ? Number(mobil.kilometer).toLocaleString('id-ID') + ' km' : null],
+                ['Warna', mobil.warna], ['Kapasitas mesin', hasValue(mobil.kapasitas_cc) ? Number(mobil.kapasitas_cc).toLocaleString('id-ID') + ' cc' : null],
+                ['Tenaga', hasValue(mobil.tenaga_hp) ? mobil.tenaga_hp + ' HP' : null],
+                ['Kapasitas kursi', hasValue(mobil.kapasitas_kursi) ? mobil.kapasitas_kursi + ' orang' : null]
+            ].forEach(function (row) {
+                var item = document.createElement('div');
+                item.className = 'brochure-spec';
+                var label = document.createElement('span');
+                label.textContent = row[0];
+                var value = document.createElement('strong');
+                value.textContent = hasValue(row[1]) ? String(row[1]) : 'Belum tersedia';
+                item.appendChild(label);
+                item.appendChild(value);
+                specs.appendChild(item);
+            });
+        }
+    }
+
+    function catatPermintaanBrosur() {
+        if (!brochureContext || brochureBusy) return Promise.resolve(false);
+        brochureBusy = true;
+        if (brochureMessage) brochureMessage.textContent = 'Mencatat permintaan brosur…';
+        return fetch(API_BASE + 'brosur.php', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(brochureContext.payload)
+        }).then(function (response) {
+            return response.json().then(function (result) {
+                if (!response.ok || !result.status) throw new Error(result.pesan || 'Riwayat permintaan belum tercatat.');
+                if (brochureMessage) brochureMessage.textContent = result.pesan + ' · Nomor #' + result.data.id_request;
+                if (brochureRetry) brochureRetry.remove();
+                return true;
+            });
+        }).catch(function (error) {
+            if (brochureMessage) brochureMessage.textContent = error.message || 'Permintaan brosur belum tercatat.';
+            if (!brochureRetry && brochureMessage) {
+                brochureRetry = document.createElement('button');
+                brochureRetry.type = 'button';
+                brochureRetry.className = 'brochure-retry';
+                brochureRetry.textContent = 'Coba catat ulang';
+                brochureRetry.addEventListener('click', catatPermintaanBrosur);
+                brochureMessage.insertAdjacentElement('afterend', brochureRetry);
+            }
+            return false;
+        }).finally(function () { brochureBusy = false; });
+    }
+
+    function unduhBrosurHtml(mobil) {
+        var sheet = document.getElementById('brochureSheet');
+        if (!sheet) throw new Error('Lembar brosur tidak ditemukan.');
+        var salinan = sheet.cloneNode(true);
+        salinan.removeAttribute('id');
+        Array.prototype.forEach.call(salinan.querySelectorAll('.brochure-close, .brochure-actions, .brochure-log-message'), function (node) {
+            node.remove();
+        });
+
+        var cssHref = new URL('css/detail.css', window.location.href).href;
+        var html = '<!doctype html><html lang="id"><head><meta charset="utf-8" />' +
+            '<meta name="viewport" content="width=device-width, initial-scale=1" />' +
+            '<title>Brosur CARIEZ - ' + escapeHtml([mobil.merek, mobil.model].filter(hasValue).join(' ')) + '</title>' +
+            '<link rel="stylesheet" href="' + escapeHtml(cssHref) + '" />' +
+            '<style>body{margin:0;padding:24px;background:#fff}.brochure-sheet{width:100%;max-width:850px;margin:0 auto;max-height:none;overflow:visible;border-radius:0;box-shadow:none}.brochure-hero{height:75mm}@media print{body{padding:0}.brochure-sheet{max-width:none}}</style>' +
+            '</head><body>' + salinan.outerHTML + '</body></html>';
+        var file = new Blob([html], { type: 'text/html;charset=utf-8' });
+        var alamat = URL.createObjectURL(file);
+        var tautan = document.createElement('a');
+        tautan.href = alamat;
+        tautan.download = 'brosur-cariez-' + String(mobil.id_mobil || 'mobil') + '.html';
+        document.body.appendChild(tautan);
+        tautan.click();
+        tautan.remove();
+        window.setTimeout(function () { URL.revokeObjectURL(alamat); }, 1000);
+    }
+
+    function bukaBrosur(unduhLangsung) {
+        if (!mobilDetailAktif || !brochureModal) return;
+        if (!unduhLangsung) {
+            brochureModal.hidden = false;
+            document.body.classList.add('brochure-open');
+        }
+        var printButton = document.getElementById('printBrochure');
+        if (printButton) printButton.disabled = true;
+        if (brochureMessage) brochureMessage.textContent = 'Memuat informasi promo…';
+        if (brochureRetry) { brochureRetry.remove(); brochureRetry = null; }
+        var profileRequest = fetch(API_BASE + 'profile.php', { credentials: 'same-origin', cache: 'no-store' })
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (result) { return result && result.status ? result.data : null; })
+            .catch(function () { return null; });
+        var carRequest = fetch(API_BASE + 'brosur.php?car_id=' + encodeURIComponent(mobilDetailAktif.id_mobil), { cache: 'no-store' })
+            .then(function (response) {
+                return response.json().then(function (result) {
+                    if (!response.ok || !result.status || !result.data) throw new Error(result.pesan || 'Data brosur gagal dimuat.');
+                    return result.data;
+                });
+            });
+        Promise.all([carRequest, profileRequest]).then(function (results) {
+            renderBrochure(results[0]);
+            if (printButton) printButton.disabled = false;
+            var profile = results[1] || {};
+            brochureContext = {
+                payload: {
+                    car_id: Number(results[0].id_mobil),
+                    nama: profile.nama_lengkap || '',
+                    email: profile.email || '',
+                    no_hp: profile.no_hp || ''
+                }
+            };
+            return catatPermintaanBrosur().then(function (berhasilDicatat) {
+                if (unduhLangsung) {
+                    unduhBrosurHtml(results[0]);
+                    if (!berhasilDicatat) {
+                        brochureModal.hidden = false;
+                        document.body.classList.add('brochure-open');
+                    }
+                }
+            });
+        }).catch(function (error) {
+            brochureModal.hidden = false;
+            document.body.classList.add('brochure-open');
+            if (brochureMessage) brochureMessage.textContent = error.message || 'Data brosur gagal dimuat.';
+            if (printButton) printButton.disabled = true;
+        });
+    }
+
+    ['btnBrosur', 'btnSpecs'].forEach(function (id) {
+        var brochureButton = document.getElementById(id);
+        if (!brochureButton) return;
+        brochureButton.setAttribute('href', id === 'btnBrosur' ? '#' : '#brochureModal');
+        brochureButton.addEventListener('click', function (event) {
+            event.preventDefault();
+            bukaBrosur(id === 'btnBrosur');
+        });
+    });
+    function tutupBrosur() {
+        if (brochureModal) brochureModal.hidden = true;
+        document.body.classList.remove('brochure-open', 'brochure-printing');
+    }
+    ['closeBrochure', 'closeBrochureAction'].forEach(function (id) {
+        var button = document.getElementById(id);
+        if (button) button.addEventListener('click', tutupBrosur);
+    });
+    if (brochureModal) brochureModal.addEventListener('click', function (event) { if (event.target === brochureModal) tutupBrosur(); });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && brochureModal && !brochureModal.hidden) tutupBrosur(); });
+    var printBrochure = document.getElementById('printBrochure');
+    if (printBrochure) printBrochure.addEventListener('click', function () {
+        document.body.classList.add('brochure-printing');
+        window.setTimeout(function () { window.print(); }, 50);
+    });
+    window.addEventListener('afterprint', function () { document.body.classList.remove('brochure-printing'); });
 
     /* ==============================================================
        FETCH DATA DARI API

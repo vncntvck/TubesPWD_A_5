@@ -9,6 +9,56 @@
     --ui-accent-soft: #fbf2e7;
     --ui-shadow: 0 12px 32px rgba(27, 29, 33, .07);
     --ui-ease: cubic-bezier(.2, .7, .2, 1);
+    --ui-radius-sm: 8px;
+    --ui-radius-md: 12px;
+    --ui-radius-lg: 18px;
+    --ui-duration: 220ms;
+
+    /* Legacy page tokens map to this shared showroom palette. */
+    --hitam: var(--ui-ink);
+    --putih: var(--ui-surface);
+    --abu-muda: var(--ui-canvas);
+    --abu-teks: var(--ui-muted);
+    --oranye: var(--ui-accent);
+    --garis: var(--ui-line);
+    --color-dark: var(--ui-ink);
+    --color-white: var(--ui-surface);
+    --color-accent: var(--ui-accent);
+    --color-bg: var(--ui-canvas);
+    --color-text: var(--ui-ink);
+    --color-muted: var(--ui-muted);
+    --color-input: #f7f8f9;
+    --color-border: var(--ui-line);
+    --color-link: var(--ui-accent-dark);
+    --d-ink: var(--ui-ink);
+    --d-surface: var(--ui-canvas);
+    --d-border: var(--ui-line);
+    --d-muted: var(--ui-muted);
+    --d-yellow: var(--ui-accent);
+    --d-yellow-dk: var(--ui-accent-dark);
+    --ink: var(--ui-ink);
+    --muted: var(--ui-muted);
+    --line: var(--ui-line);
+    --page-bg: var(--ui-canvas);
+    --accent: var(--ui-accent);
+    --accent-soft: var(--ui-accent-soft);
+    --yellow: var(--ui-accent);
+    --violet: #615d68;
+    --history-purple: var(--ui-accent-soft);
+    --bg-base: var(--ui-canvas);
+    --bg-surface: var(--ui-surface);
+    --bg-card: var(--ui-surface);
+    --bg-hover: #f2f3f5;
+    --border: var(--ui-line);
+    --accent-hover: var(--ui-accent-dark);
+    --text-primary: var(--ui-ink);
+    --text-secondary: #626b76;
+    --text-muted: var(--ui-muted);
+    --shadow: var(--ui-shadow);
+    --radius-sm: var(--ui-radius-sm);
+    --radius-md: var(--ui-radius-md);
+    --radius-lg: var(--ui-radius-lg);
+    --transition: var(--ui-duration) ease-out;
 }
 
 html {
@@ -39,8 +89,8 @@ textarea,
 .car-card,
 .d-highlight-card,
 .d-feature-card {
-    transition-duration: 200ms;
-    transition-timing-function: ease-out;
+    transition-duration: var(--ui-duration);
+    transition-timing-function: var(--ui-ease);
 }
 
 :is(a, button, input, select, textarea, [tabindex]):focus-visible {
@@ -807,4 +857,205 @@ textarea,
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
     }
+}
+
+/* Shared navigation search control: an actual submit target with room for
+   both the button and the browser's native search-clear affordance. */
+.nav-actions { gap: clamp(8px, 1.1vw, 14px); min-width: 0; }
+.nav-search,
+.d-navbar__search {
+    position: relative;
+    flex: 0 1 clamp(150px, 20vw, 230px);
+    min-width: 0;
+    margin: 0;
+    padding: 0 14px;
+    border: 1px solid var(--ui-line);
+    border-radius: 999px;
+    background: #f7f8f9;
+}
+.nav-search { width: clamp(150px, 20vw, 230px); }
+.d-navbar__search { width: clamp(170px, 20vw, 230px); }
+.nav-search > svg,
+.d-navbar__search > svg { display: none; }
+.nav-search input,
+.d-navbar__search input {
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    padding: 0 48px 0 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+}
+.nav-search__submit,
+.d-navbar__search-btn {
+    position: absolute;
+    top: 50%;
+    right: 3px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 50%;
+    color: var(--ui-ink);
+    background: transparent;
+    cursor: pointer;
+    transition: color var(--ui-duration), background-color var(--ui-duration), box-shadow var(--ui-duration);
+}
+.nav-search__submit:hover,
+.d-navbar__search-btn:hover { color: var(--ui-accent-dark); background: var(--ui-accent-soft); }
+.nav-search__submit:active,
+.d-navbar__search-btn:active { background: #f0dfc8; }
+.nav-search__submit:focus-visible,
+.d-navbar__search-btn:focus-visible { outline: 3px solid rgba(187, 118, 46, .42); outline-offset: 1px; }
+.d-navbar__search:focus-within,
+.nav-search:focus-within { border-color: var(--ui-accent); box-shadow: 0 0 0 4px rgba(187, 118, 46, .12); }
+
+/* Normalize repeated controls and surfaces without replacing page layouts. */
+.nav-menu a,
+.d-navbar__link,
+.site-footer__links a,
+.footer a { transition: color var(--ui-duration), opacity var(--ui-duration); }
+.navbar,
+.d-navbar,
+.payment-header { border-color: var(--ui-line); }
+.payment-header { background: rgba(255,255,255,.96); }
+.footer,
+.site-footer { background-color: #202226; color: #e6e9ed; }
+.car-card,
+.card,
+.data-card,
+.order-card,
+.profile-panel,
+.settings-sidebar,
+.login-form-wrapper,
+.register-form-wrapper {
+    border-radius: var(--ui-radius-md);
+}
+.btn,
+.btn-oranye,
+.btn-dark,
+.d-btn,
+.login-button,
+.register-button,
+.nav-visit { border-radius: 10px; }
+.form-group input,
+.form-group select,
+.form-group textarea,
+.form-field input,
+.form-field select,
+.form-field textarea { border-radius: var(--ui-radius-sm); }
+.page-header h1 { font-size: clamp(1.5rem, 3vw, 2rem); }
+.page-header p { font-size: .9rem; }
+.profile-page,
+.security-page { font-size: .95rem; padding: clamp(1.25rem, 4vw, 2.25rem); }
+.profile-layout,
+.security-page .profile-layout { grid-template-columns: minmax(180px, 230px) minmax(0, 1fr); gap: 20px; }
+.settings-sidebar,
+.profile-panel,
+.security-page .profile-panel { padding: 18px; border-color: var(--ui-line); border-radius: var(--ui-radius-md); }
+.settings-nav { gap: 5px; }
+.settings-nav .nav-link { min-height: 40px; padding: 9px 11px; border-radius: var(--ui-radius-sm); font-size: .84rem; }
+.panel-title { font-size: 1.1rem; }
+.identity-card,
+.details-card,
+.security-card { border-color: var(--ui-line); border-radius: var(--ui-radius-sm); }
+.identity-card { min-height: 72px; padding: 12px; }
+.avatar { width: 40px; height: 40px; flex-basis: 40px; font-size: .85rem; }
+.identity-name strong { font-size: .95rem; }
+.identity-copy p,
+.card-heading h3,
+.security-card__heading h3,
+.two-factor-copy strong,
+.device-copy strong { font-size: .92rem; }
+.edit-button,
+.field label,
+.field input,
+.security-field label,
+.security-field input,
+.security-status,
+.two-factor-copy p,
+.device-copy p { font-size: .82rem; }
+.field input,
+.security-field input { min-height: 40px; height: auto; padding: 7px 10px; border-radius: var(--ui-radius-sm); }
+.edit-button,
+.security-button { min-height: 36px; padding: 7px 12px; border-radius: var(--ui-radius-sm); font-size: .84rem; }
+.identity-user { gap: 10px; }
+.details-card,
+.security-card { padding: 14px; }
+.field-grid { gap: 12px; }
+.password-fields { gap: 12px; }
+.security-card__heading p { font-size: .82rem; }
+.security-icon { width: 36px; height: 36px; }
+.toggle-switch { width: 34px; height: 18px; }
+.toggle-switch__track { width: 34px; height: 18px; }
+.toggle-switch__track::before { width: 14px; height: 14px; }
+.history-head,
+.data-pagehead,
+.pagehead { background: #f4f1ed; }
+.history-status { border: 1px solid var(--ui-line); }
+.method.is-active,
+.history-finish { border-color: var(--ui-accent); }
+.btn:hover,
+.btn-oranye:hover,
+.btn-dark:hover,
+.d-btn:hover,
+.nav-visit:hover,
+.car-card:hover,
+.card:hover { transform: translateY(-1px); }
+.badge,
+.status-badge,
+[class*="badge--"] { transition: color var(--ui-duration), background-color var(--ui-duration), border-color var(--ui-duration); }
+
+/* Gentle entry motion for page surfaces and the brochure sheet. */
+@keyframes uiSurfaceEnter {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.catalog-heading,
+.profile-page,
+.history-main,
+.data-main,
+.login-form-wrapper,
+.register-form-wrapper { animation: uiSurfaceEnter 360ms var(--ui-ease) both; }
+.brochure-overlay:not([hidden]) .brochure-sheet { animation: uiSurfaceEnter 240ms var(--ui-ease) both; }
+
+/* Keep the navbar usable on narrow screens instead of clipping its search. */
+@media (max-width: 760px) {
+    .navbar { gap: 10px; }
+    .nav__logo img { width: clamp(92px, 25vw, 132px); }
+    .nav-actions { gap: 7px; }
+    .nav-search { flex-basis: clamp(128px, 36vw, 190px); width: clamp(128px, 36vw, 190px); height: 40px; }
+    .nav-search__submit { width: 36px; height: 36px; }
+    .d-navbar__search { display: flex; flex-basis: clamp(132px, 32vw, 190px); width: clamp(132px, 32vw, 190px); height: 38px; }
+    .d-navbar__search input { font-size: .72rem; }
+    .d-navbar__search-btn { width: 34px; height: 34px; }
+    .d-navbar__cta { padding-inline: 12px; }
+}
+@media (max-width: 420px) {
+    .navbar { gap: 6px; padding-inline: 12px; }
+    .nav__logo img { width: 80px; }
+    .menu-toggle { width: 36px; height: 36px; }
+    .nav-search { flex-basis: 118px; width: 118px; padding-inline: 10px; }
+    .nav-search input { padding-right: 42px; }
+    .nav-login { width: 36px; height: 36px; }
+    .d-navbar__inner { gap: 8px; }
+    .d-navbar__inner > .nav__logo img { width: 88px; }
+    .d-navbar__actions { gap: 6px; }
+    .d-navbar__search { flex-basis: 128px; width: 128px; padding-inline: 10px; }
+    .d-navbar__search input { padding-right: 42px; }
+    .d-navbar__cta { display: none; }
+}
+@media (max-width: 760px) {
+    .profile-layout,
+    .security-page .profile-layout { grid-template-columns: 1fr; }
+    .settings-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .password-fields { grid-template-columns: 1fr; }
+    .profile-page,
+    .security-page { padding: 1rem; }
 }

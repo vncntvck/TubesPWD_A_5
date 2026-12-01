@@ -95,6 +95,12 @@
                 </svg>
                 Inquiry &amp; Test Drive
             </button>
+            <button class="sidebar__link" data-page="brosur">
+                <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 4h16v16H4z"/><path d="M8 8h8M8 12h8M8 16h5"/>
+                </svg>
+                Permintaan Brosur
+            </button>
         </nav>
 
         <!-- Footer -->
@@ -323,13 +329,14 @@
                                     <th>Kondisi</th>
                                     <th>Kategori</th>
                                     <th>Harga</th>
+                                    <th>Promo</th>
                                     <th>KM</th>
                                     <th>Status</th>
                                     <th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="mobilBody">
-                                <tr><td colspan="9" class="empty-state" style="padding:40px"><p>Memuat data...</p></td></tr>
+                                <tr><td colspan="10" class="empty-state" style="padding:40px"><p>Memuat data...</p></td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -527,6 +534,24 @@
                 </div>
             </section>
 
+            <section class="page" id="page-brosur">
+                <div class="section-header">
+                    <div class="section-header__info">
+                        <h2>Permintaan Brosur</h2>
+                        <p>Ringkasan unit yang paling sering diminta brosurnya</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Popularitas brosur per unit</h3><button class="btn btn-secondary btn-sm" type="button" id="refreshBrosurRequests">Perbarui</button></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>Unit</th><th>Harga normal</th><th>Promo</th><th>Permintaan</th><th>Terakhir diminta</th></tr></thead>
+                            <tbody id="brochureRequestsBody"><tr><td colspan="5" class="empty-state" style="padding:40px"><p>Memuat data...</p></td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
         </main>
     </div>
 
@@ -589,6 +614,12 @@
                     <div class="form-group"><label for="editHarga">Harga OTR (Rp)</label><input type="number" id="editHarga" name="harga" min="1" step="1000" required="required" /></div>
                     <div class="form-group"><label for="editHargaKredit">Harga Kredit (Rp)</label><input type="number" id="editHargaKredit" name="harga_kredit" min="0" step="1000" /></div>
                 </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="editDiscountPercent">Diskon (%)</label><input type="number" id="editDiscountPercent" name="discount_percent" min="0" max="100" step="0.1" /></div>
+                    <div class="form-group"><label for="editDiscountAmount">Diskon nominal (Rp)</label><input type="number" id="editDiscountAmount" name="discount_amount" min="0" step="1000" /></div>
+                </div>
+                <small>Jika diskon nominal diisi, nilainya dipakai sebagai diskon promo.</small>
+                <div class="form-group"><label for="editPromoLabel">Label promo</label><input type="text" id="editPromoLabel" name="promo_label" maxlength="120" placeholder="Contoh: Promo akhir tahun" /></div>
                 <div class="form-row">
                     <div class="form-group"><label for="editTahun">Tahun Produksi</label><input type="number" id="editTahun" name="tahun_produksi" min="1900" max="2100" /></div>
                     <div class="form-group"><label for="editWarna">Warna</label><input type="text" id="editWarna" name="warna" maxlength="60" /></div>

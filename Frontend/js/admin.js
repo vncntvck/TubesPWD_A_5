@@ -128,7 +128,8 @@
             pembayaran:  'Pembayaran',
             riwayat:     'Riwayat Servis',
             pengguna:   'Verifikasi KTP',
-            inquiry:    'Inquiry & Test Drive'
+            inquiry:    'Inquiry & Test Drive',
+            brosur:     'Permintaan Brosur'
         };
         var topTitle = el('topbarTitle');
         if (topTitle) topTitle.textContent = titles[page] || page;
@@ -391,7 +392,7 @@
         var tbody = el('mobilBody');
         if (!tbody) return;
 
-        tbody.innerHTML = '<tr><td colspan="8"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></td></tr>';
+        tbody.innerHTML = '<tr><td colspan="10"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></td></tr>';
 
         fetch(API + 'mobil.php')
             .then(function (r) { return r.json(); })
@@ -400,7 +401,7 @@
                 renderMobil(daftarMobil);
             })
             .catch(function () {
-                tbody.innerHTML = '<tr><td colspan="9" class="empty-state"><p>Gagal memuat data mobil.</p></td></tr>';
+                tbody.innerHTML = '<tr><td colspan="10" class="empty-state"><p>Gagal memuat data mobil.</p></td></tr>';
             });
     }
 
@@ -410,7 +411,7 @@
         tbody.innerHTML = '';
 
         if (data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="9"><div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>Tidak ada data mobil.</p></div></td></tr>';
+            tbody.innerHTML = '<tr><td colspan="10"><div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>Tidak ada data mobil.</p></div></td></tr>';
             return;
         }
 
@@ -423,6 +424,12 @@
                 } catch (ignore) {}
             }
             var mobileId = Number(m.id_mobil);
+            var harga = Number(m.harga) || 0;
+            var nominalPromo = Number(m.discount_amount) > 0 ? Number(m.discount_amount) : harga * (Number(m.discount_percent) || 0) / 100;
+            var labelPromo = m.promo_label || (Number(m.discount_percent) > 0 ? 'Diskon ' + Number(m.discount_percent) + '%' : 'Potongan harga');
+            var promoCell = nominalPromo > 0
+                ? '<span class="badge badge--orange">' + safeText(labelPromo) + '</span><br><span class="td-muted">Hemat ' + rupiah(nominalPromo) + '</span>'
+                : '<span class="td-muted">Tanpa promo</span>';
             tbody.insertAdjacentHTML('beforeend',
                 '<tr>' +
                 '<td><span class="td-muted">#' + mobileId + '</span></td>' +
@@ -433,6 +440,7 @@
                 '<td>' + kondisiBadge(m.kondisi || 'Bekas') + '</td>' +
                 '<td>' + safeText(m.kategori) + '</td>' +
                 '<td>' + rupiah(m.harga) + '</td>' +
+                '<td>' + promoCell + '</td>' +
                 '<td>' + (m.kilometer ? Number(m.kilometer).toLocaleString('id-ID') + ' km' : '—') + '</td>' +
                 '<td>' + statusBadge(m.status) + '</td>' +
                 '<td>' +
@@ -841,6 +849,48 @@
     });
 
     /* ============================================================
+       BROCHURE REQUEST SUMMARY
+       ============================================================ */
+    var brochureRequestsBody = el('brochureRequestsBody');
+    function loadBrochureRequests() {
+        if (!brochureRequestsBody) return;
+        brochureRequestsBody.innerHTML = '<tr><td colspan="5"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></td></tr>';
+        fetch(API + 'brosur.php?summary=1', { credentials: 'same-origin', cache: 'no-store' })
+            .then(function (response) {
+                return response.json().then(function (result) {
+                    if (!response.ok || !result.status || !Array.isArray(result.data)) throw new Error(result.pesan || 'Ringkasan permintaan brosur gagal dimuat.');
+                    renderBrochureRequests(result.data);
+                });
+            }).catch(function (error) {
+                brochureRequestsBody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><p>' + escapeHtml(error.message || 'Ringkasan brosur gagal dimuat.') + '</p></div></td></tr>';
+            });
+    }
+    function renderBrochureRequests(rows) {
+        if (!brochureRequestsBody) return;
+        brochureRequestsBody.textContent = '';
+        if (!rows.length) {
+            brochureRequestsBody.innerHTML = '<tr><td colspan="5"><div class="empty-state"><p>Belum ada permintaan brosur.</p></div></td></tr>';
+            return;
+        }
+        rows.forEach(function (row) {
+            var name = [row.merek, row.model, row.varian].filter(Boolean).join(' ') || ('Mobil #' + row.car_id);
+            var discount = Number(row.effective_discount_amount) || 0;
+            var promo = discount > 0
+                ? '<span class="badge badge--orange">' + safeText(row.promo_label, 'Promo aktif') + '</span><br><span class="td-muted">Hemat ' + rupiah(discount) + ' · Harga net ' + rupiah(row.discounted_price) + '</span>'
+                : '<span class="td-muted">Tidak ada diskon aktif</span>';
+            brochureRequestsBody.insertAdjacentHTML('beforeend',
+                '<tr><td><strong>' + safeText(name) + '</strong><br><span class="td-muted">#' + Number(row.car_id) + '</span></td>' +
+                '<td>' + rupiah(row.harga) + '</td><td>' + promo + '</td>' +
+                '<td><span class="badge badge--blue">' + Number(row.request_count) + ' permintaan</span></td>' +
+                '<td>' + safeText(tanggal(row.latest_request)) + '</td></tr>'
+            );
+        });
+        terapkanPencarianGlobal();
+    }
+    var refreshBrosurRequests = el('refreshBrosurRequests');
+    if (refreshBrosurRequests) refreshBrosurRequests.addEventListener('click', loadBrochureRequests);
+
+    /* ============================================================
        RIWAYAT SERVIS PAGE
        ============================================================ */
     var daftarRiwayat = [];
@@ -972,7 +1022,7 @@
             return;
         }
         isiFieldEdit('id_mobil', mobil.id_mobil);
-        ['harga', 'harga_kredit', 'tahun_produksi', 'warna', 'jenis_transmisi', 'kilometer', 'kondisi', 'kategori', 'kapasitas_cc', 'tenaga_hp', 'torsi_nm', 'kapasitas_kursi', 'status'].forEach(function (key) { isiFieldEdit(key, mobil[key]); });
+        ['harga', 'harga_kredit', 'discount_percent', 'discount_amount', 'promo_label', 'tahun_produksi', 'warna', 'jenis_transmisi', 'kilometer', 'kondisi', 'kategori', 'kapasitas_cc', 'tenaga_hp', 'torsi_nm', 'kapasitas_kursi', 'status'].forEach(function (key) { isiFieldEdit(key, mobil[key]); });
         var name = el('editMobilName');
         if (name) name.textContent = [mobil.merek, mobil.model, mobil.varian].filter(Boolean).join(' ');
         modalEditMobil.classList.add('is-open');
@@ -988,7 +1038,7 @@
         event.preventDefault();
         if (!formEditMobil.reportValidity()) return;
         var payload = { id_mobil: Number(fieldVal(formEditMobil, 'id_mobil')) };
-        ['harga', 'harga_kredit', 'tahun_produksi', 'warna', 'jenis_transmisi', 'kilometer', 'kondisi', 'kategori', 'kapasitas_cc', 'tenaga_hp', 'torsi_nm', 'kapasitas_kursi', 'status'].forEach(function (key) {
+        ['harga', 'harga_kredit', 'discount_percent', 'discount_amount', 'promo_label', 'tahun_produksi', 'warna', 'jenis_transmisi', 'kilometer', 'kondisi', 'kategori', 'kapasitas_cc', 'tenaga_hp', 'torsi_nm', 'kapasitas_kursi', 'status'].forEach(function (key) {
             var value = fieldVal(formEditMobil, key);
             payload[key] = value === '' ? null : (formEditMobil.elements[key].type === 'number' ? Number(value) : value);
         });
@@ -1021,7 +1071,8 @@
         pembayaran: loadPembayaran,
         riwayat:    loadRiwayat,
         pengguna:   loadVerifikasiKtp,
-        inquiry:    loadInquiry
+        inquiry:    loadInquiry,
+        brosur:     loadBrochureRequests
     };
 
     /* ============================================================

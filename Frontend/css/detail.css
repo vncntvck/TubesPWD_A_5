@@ -1181,3 +1181,52 @@ ul  { list-style: none; margin: 0; padding: 0; }
 .d-inquiry-submit { width: 100%; justify-content: center; }
 body.d-inquiry-open { overflow: hidden; }
 @media (max-width: 560px) { .d-inquiry-overlay { padding: 10px; align-items: end; } .d-inquiry-modal { max-height: calc(100vh - 20px); padding: 22px 18px; border-radius: 18px 18px 12px 12px; } .d-inquiry-grid { grid-template-columns: 1fr; gap: 4px; } }
+
+.brochure-overlay[hidden] { display: none; }
+.brochure-overlay { position: fixed; inset: 0; z-index: 10001; display: grid; place-items: center; overflow: auto; padding: 20px; background: rgba(12, 18, 29, .74); }
+.brochure-sheet { position: relative; width: min(100%, 850px); max-height: calc(100vh - 40px); overflow-y: auto; border-radius: 18px; background: #fff; color: #171d29; box-shadow: 0 26px 90px rgba(0,0,0,.32); font-family: Inter, sans-serif; }
+.brochure-close { z-index: 2; }
+.brochure-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 30px 18px; border-bottom: 1px solid #e8ebf0; }
+.brochure-header > div:first-child, .brochure-issued { display: grid; gap: 4px; }
+.brochure-brand { color: #101b2e; font-size: 1.35rem; font-weight: 800; letter-spacing: .14em; }
+.brochure-tagline, .brochure-issued time { color: #737e90; font-size: .76rem; }
+.brochure-issued { text-align: right; }
+.brochure-issued span { color: #a86d12; font-size: .72rem; font-weight: 800; letter-spacing: .13em; }
+.brochure-unit-status { padding: 10px 30px; background: #f5f7fa; color: #49566b; font-size: .82rem; font-weight: 700; }
+.brochure-unit-status.is-available { background: #eaf7ef; color: #167446; }
+.brochure-unit-status.is-unavailable { background: #fff1eb; color: #a33b22; }
+.brochure-hero { position: relative; height: clamp(220px, 38vw, 360px); overflow: hidden; background: #eef1f4; }
+.brochure-hero img { width: 100%; height: 100%; object-fit: cover; }
+.brochure-promo-badge { position: absolute; top: 20px; right: 20px; padding: 11px 16px; border-radius: 999px; background: #c93424; color: #fff; box-shadow: 0 8px 22px rgba(133, 28, 18, .3); font-size: .88rem; font-weight: 800; letter-spacing: .04em; }
+.brochure-main { padding: 25px 30px 22px; }
+.brochure-eyebrow { margin: 0 0 6px; color: #ad731d; font-size: .74rem; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.brochure-main h2 { margin: 0; color: #152136; font-size: clamp(1.65rem, 4vw, 2.35rem); line-height: 1.12; }
+.brochure-subtitle { margin: 8px 0 18px; color: #6d788b; }
+.brochure-pricing { display: grid; justify-items: start; gap: 4px; margin: 16px 0 23px; padding: 16px 20px; border-left: 4px solid #c99135; border-radius: 0 12px 12px 0; background: #f9f7f1; }
+.brochure-price-label { color: #778196; font-size: .7rem; font-weight: 800; letter-spacing: .12em; }
+.brochure-pricing del { color: #828b99; font-size: .94rem; }
+.brochure-pricing strong { color: #142b4a; font-size: clamp(1.55rem, 4vw, 2rem); }
+.brochure-pricing > span:not(.brochure-price-label) { color: #a13a24; font-size: .84rem; font-weight: 700; }
+.brochure-pricing .brochure-monthly { color: #57667e !important; font-weight: 500 !important; }
+.brochure-main h3 { margin: 0 0 10px; color: #1d293d; font-size: 1rem; }
+.brochure-specs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid #e7ebf0; border-left: 1px solid #e7ebf0; }
+.brochure-spec { min-height: 66px; display: grid; align-content: center; gap: 4px; padding: 10px 12px; border-right: 1px solid #e7ebf0; border-bottom: 1px solid #e7ebf0; }
+.brochure-spec span { color: #7c8798; font-size: .7rem; }
+.brochure-spec strong { color: #26354b; font-size: .88rem; }
+.brochure-promo-note { margin: 18px 0 4px; color: #737e90; font-size: .77rem; line-height: 1.55; }
+.brochure-log-message { min-height: 1.2em; margin: 6px 0 0; color: #2e6c4d; font-size: .8rem; }
+.brochure-footer { display: flex; justify-content: space-between; gap: 14px; padding: 14px 30px; border-top: 1px solid #e8ebf0; color: #747e8e; font-size: .72rem; }
+.brochure-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 0 30px 24px; }
+body.brochure-open { overflow: hidden; }
+@media (max-width: 600px) { .brochure-overlay { padding: 8px; align-items: end; } .brochure-sheet { max-height: calc(100vh - 16px); border-radius: 16px 16px 10px 10px; } .brochure-header, .brochure-main { padding-left: 18px; padding-right: 18px; } .brochure-unit-status { padding-left: 18px; } .brochure-specs { grid-template-columns: repeat(2, minmax(0,1fr)); } .brochure-footer { padding-inline: 18px; flex-direction: column; } .brochure-actions { padding: 0 18px 18px; flex-wrap: wrap; } }
+@media print {
+    @page { size: A4 portrait; margin: 12mm; }
+    html, body { width: 100%; min-height: 0; margin: 0; background: #fff !important; }
+    body.brochure-printing > :not(#brochureModal) { display: none !important; }
+    body.brochure-printing #brochureModal { position: static; display: block !important; overflow: visible; padding: 0; background: #fff; }
+    body.brochure-printing .brochure-sheet { width: 100%; max-height: none; overflow: visible; border-radius: 0; box-shadow: none; }
+    body.brochure-printing .brochure-close, body.brochure-printing .brochure-actions, body.brochure-printing .brochure-log-message { display: none !important; }
+    body.brochure-printing .brochure-hero { height: 75mm; break-inside: avoid; }
+    body.brochure-printing .brochure-specs, body.brochure-printing .brochure-pricing { break-inside: avoid; }
+    body.brochure-printing .brochure-footer { padding-inline: 0; }
+}

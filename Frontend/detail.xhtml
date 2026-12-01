@@ -31,10 +31,12 @@
 
             <div class="d-navbar__actions">
                 <form class="d-navbar__search" action="catalog.xhtml" method="get" role="search">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                    </svg>
                     <input type="search" name="q" placeholder="Cari mobil..." autocomplete="off" aria-label="Cari mobil" />
+                    <button type="submit" class="d-navbar__search-btn" aria-label="Cari">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                    </button>
                 </form>
                 <a href="#d-footer" class="d-navbar__cta">Hubungi Kami</a>
                 <button class="d-navbar__burger" id="dBurger" aria-label="Buka menu" aria-expanded="false" aria-controls="dNavMenu">
@@ -151,7 +153,7 @@
                                 </svg>
                                 Booking Test Drive
                             </a>
-                            <a href="#inquiryModal" class="d-btn d-btn--ghost" id="btnBrosur">
+                            <a href="#" class="d-btn d-btn--ghost" id="btnBrosur">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                                     <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
@@ -340,6 +342,42 @@
             </div>
         </div>
     </footer>
+
+    <div class="brochure-overlay" id="brochureModal" hidden="hidden">
+        <article class="brochure-sheet" id="brochureSheet" aria-labelledby="brochureTitle">
+            <button class="d-inquiry-close brochure-close" id="closeBrochure" type="button" aria-label="Tutup brosur">×</button>
+            <header class="brochure-header">
+                <div><span class="brochure-brand">CARIEZ</span><span class="brochure-tagline">Find your drive. Define your character.</span></div>
+                <div class="brochure-issued"><span>BROSUR PROMO</span><time id="brochureIssueDate">—</time></div>
+            </header>
+            <div class="brochure-unit-status" id="brochureAvailability">Memuat status unit…</div>
+            <div class="brochure-hero">
+                <img id="brochureImage" src="Img/unit-belum-tersedia.svg" alt="Foto unit mobil" />
+                <span class="brochure-promo-badge" id="brochurePromoBadge" hidden="hidden"></span>
+            </div>
+            <div class="brochure-main">
+                <p class="brochure-eyebrow" id="brochureBrandModel">SHOWROOM CARIEZ</p>
+                <h2 id="brochureTitle">Brosur Mobil</h2>
+                <p class="brochure-subtitle" id="brochureSubtitle"></p>
+                <div class="brochure-pricing">
+                    <span class="brochure-price-label">HARGA OTR</span>
+                    <del id="brochureOriginalPrice" hidden="hidden"></del>
+                    <strong id="brochureNetPrice">Memuat harga…</strong>
+                    <span id="brochureSaving" hidden="hidden"></span>
+                    <span class="brochure-monthly" id="brochureMonthly"></span>
+                </div>
+                <h3>Spesifikasi Utama</h3>
+                <div class="brochure-specs" id="brochureSpecs"></div>
+                <p class="brochure-promo-note" id="brochurePromoNote">Promo mengikuti ketersediaan dan syarat yang berlaku. Informasi garansi mengikuti dokumen resmi unit dari showroom.</p>
+                <p class="brochure-log-message" id="brochureLogMessage" role="status" aria-live="polite"></p>
+            </div>
+            <footer class="brochure-footer"><span>CARIEZ · Yogyakarta</span><span>Informasi dapat berubah tanpa pemberitahuan terlebih dahulu.</span></footer>
+            <div class="brochure-actions">
+                <button class="d-btn d-btn--primary" id="printBrochure" type="button">Cetak / Simpan PDF</button>
+                <button class="d-btn d-btn--outline" id="closeBrochureAction" type="button">Tutup</button>
+            </div>
+        </article>
+    </div>
 
     <div class="d-inquiry-overlay" id="inquiryModal" hidden="hidden">
         <section class="d-inquiry-modal" role="dialog" aria-modal="true" aria-labelledby="inquiryTitle">

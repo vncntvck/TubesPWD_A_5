@@ -65,7 +65,8 @@ document.addEventListener('DOMContentLoaded', function () {
         awal.value = 'all';
         pilihan.appendChild(awal);
 
-        daftar.forEach(function (item) {
+        (Array.isArray(daftar) ? daftar : []).forEach(function (item) {
+            if (item == null || String(item).trim() === '') return;
             var opsi = buatElemen('option', '', item);
             opsi.value = item;
             pilihan.appendChild(opsi);
@@ -73,17 +74,26 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function buatKartu(mobil) {
-        var namaMobil = mobil.merek + ' ' + mobil.model;
+        mobil = mobil && typeof mobil === 'object' ? mobil : {};
+        var namaMobil = [mobil.merek, mobil.model].filter(function (value) {
+            return value != null && String(value).trim() !== '';
+        }).join(' ') || ('Mobil #' + (mobil.id_mobil || '—'));
         var kartu = buatElemen('div', 'car-card');
-        kartu.dataset.price = String(mobil.harga);
+        var harga = Number(mobil.harga);
+        kartu.dataset.price = Number.isFinite(harga) ? String(harga) : '';
         kartu.dataset.name = namaMobil;
 
         /* -- Wrapper gambar agar image zoom tidak keluar bingkai -- */
         var imgWrap = buatElemen('div', 'car-card__img-wrap');
         var gambar  = buatElemen('img', 'car-card__img');
-        gambar.src = mobil.foto_utama
-            ? new URL(mobil.foto_utama.replace(/\\/g, '/'), window.location.href).href
-            : 'Img/unit-belum-tersedia.svg';
+        var foto = typeof mobil.foto_utama === 'string' ? mobil.foto_utama.trim() : '';
+        try {
+            gambar.src = foto
+                ? new URL(foto.replace(/\\/g, '/'), window.location.href).href
+                : 'Img/unit-belum-tersedia.svg';
+        } catch (error) {
+            gambar.src = 'Img/unit-belum-tersedia.svg';
+        }
         gambar.alt    = namaMobil;
         gambar.loading = 'lazy';
         gambar.width  = 640;
@@ -111,15 +121,16 @@ document.addEventListener('DOMContentLoaded', function () {
         info.appendChild(buatElemen(
             'span',
             'car-card__price',
-            'Rp ' + Number(mobil.harga).toLocaleString('id-ID')
+            Number.isFinite(harga) ? 'Rp ' + harga.toLocaleString('id-ID') : 'Harga belum tersedia'
         ));
         kartu.appendChild(info);
 
         /* -- Tombol detail dengan underline animasi -- */
-        var tersedia = mobil.status === 'Tersedia';
-        var tombolDetail = buatElemen('a', 'car-card__link', tersedia ? 'Tanyakan harga' : 'Unit tidak tersedia');
-        if (tersedia) tombolDetail.href = 'detail.xhtml?id=' + encodeURIComponent(mobil.id_mobil);
-        else {
+        var status = mobil.status || 'Status belum tersedia';
+        var tombolDetail = buatElemen('a', 'car-card__link', 'Lihat detail · ' + status);
+        if (mobil.id_mobil != null && String(mobil.id_mobil).trim() !== '') {
+            tombolDetail.href = 'detail.xhtml?id=' + encodeURIComponent(mobil.id_mobil);
+        } else {
             tombolDetail.setAttribute('aria-disabled', 'true');
             tombolDetail.setAttribute('tabindex', '-1');
         }
@@ -180,8 +191,12 @@ document.addEventListener('DOMContentLoaded', function () {
 
         fetch(alamatApi + 'mobil.php?' + parameter.toString())
             .then(function (response) {
-                if (!response.ok) throw new Error('Data mobil gagal diambil.');
-                return response.json();
+                return response.json().catch(function () { return {}; }).then(function (hasil) {
+                    if (!response.ok || hasil.status !== true) {
+                        throw new Error(hasil.pesan || 'Data mobil gagal diambil.');
+                    }
+                    return hasil;
+                });
             })
             .then(function (hasil) {
                 if (hasil.status !== true || !Array.isArray(hasil.data)) {
@@ -217,18 +232,18 @@ document.addEventListener('DOMContentLoaded', function () {
                     });
                 }
 
-                if (teksJumlah) teksJumlah.textContent = hasil.data.length + ' mobil tersedia';
+                if (teksJumlah) teksJumlah.textContent = hasil.data.length + ' unit ditampilkan';
 
                 /* Muat pertama → slide-up reveal. Filter change → fade-in cepat */
                 tampilkanRevealKartu(!isFirstLoad);
                 isFirstLoad = false;
             })
-            .catch(function () {
+            .catch(function (error) {
                 daftarMobil.textContent = '';
                 daftarMobil.appendChild(buatElemen(
                     'p',
                     'car-grid__empty',
-                    'Gagal mengambil data mobil. Coba muat ulang halaman.'
+                    error && error.message ? error.message : 'Gagal mengambil data mobil. Coba muat ulang halaman.'
                 ));
                 isFirstLoad = false;
             });

@@ -4,6 +4,7 @@ require_once __DIR__ . '/../config/auth.php';
 cariezMulaiSesi();
 require_once __DIR__ . '/../config/koneksi.php';
 require_once __DIR__ . '/../config/mobil_foto.php';
+require_once __DIR__ . '/../config/mobil_promo.php';
 
 function gagal($pesan, $kode = 500)
 {
@@ -12,20 +13,16 @@ function gagal($pesan, $kode = 500)
     exit;
 }
 
-$isAdmin = cariezAdalahAdmin();
 $sql = "SELECT id_mobil, merek, model, varian, tahun_produksi, warna, jenis_transmisi,
-               harga, harga_kredit, kondisi, kategori, kilometer, foto_utama, status,
+               harga, harga_kredit, " . cariezKolomPromoMobil($koneksi) . ",
+               kondisi, kategori, kilometer, foto_utama, status,
                kapasitas_cc, tenaga_hp, torsi_nm, kapasitas_kursi
         FROM mobil WHERE 1 = 1";
 $tipe = '';
 $nilai = [];
-if (!$isAdmin) {
-    $sql .= " AND status = ?";
-    $tipe .= 's';
-    $nilai[] = 'Tersedia';
-}
 
 $filterKolom = [
+    'status' => 'status',
     'kondisi' => 'kondisi',
     'merek' => 'merek',
     'model' => 'model',
@@ -89,7 +86,9 @@ if ($hargaMin !== '' && $hargaMax !== '') {
     $nilai[] = (float) $hargaMax;
 }
 
-$sql .= ' ORDER BY harga DESC';
+/* Semua unit ditampilkan secara default. Status hanya membatasi hasil bila
+   pengguna memilih filter status secara eksplisit. NULL harga diletakkan di akhir. */
+$sql .= ' ORDER BY (harga IS NULL) ASC, harga DESC, id_mobil ASC';
 $stmt = $koneksi->prepare($sql);
 if (!$stmt) {
     gagal('Gagal menyiapkan query katalog.');

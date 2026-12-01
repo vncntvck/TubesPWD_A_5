@@ -2,6 +2,7 @@
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../config/koneksi.php';
 require_once __DIR__ . '/../config/mobil_foto.php';
+require_once __DIR__ . '/../config/mobil_promo.php';
 
 function gagal($pesan, $kode = 500)
 {
@@ -18,7 +19,8 @@ if ($id <= 0) {
 }
 
 $sql = "SELECT id_mobil, merek, model, varian, tahun_produksi, warna, jenis_transmisi,
-               harga, harga_kredit, kondisi, kategori, kilometer, foto_utama, status,
+               harga, harga_kredit, " . cariezKolomPromoMobil($koneksi) . ",
+               kondisi, kategori, kilometer, foto_utama, status,
                deskripsi, kapasitas_cc AS kapasitas_mesin, tenaga_hp AS tenaga,
                torsi_nm AS torsi, kapasitas_kursi AS kapasitas_penumpang
         FROM mobil
