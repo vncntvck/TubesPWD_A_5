@@ -81,6 +81,10 @@
         .then(function (result) {
             if (!result || redirecting) return;
             if (!result.status || !result.data) throw new Error(result.pesan || 'Sesi tidak valid.');
+            if (path.endsWith('/profile.xhtml') && result.data.role === 'admin') {
+                window.location.replace('admin.xhtml');
+                return;
+            }
             if (requiredRole === 'admin' && result.data.role !== 'admin') {
                 arahkanKeLogin('Halaman ini hanya dapat dibuka oleh admin.', false);
                 return;

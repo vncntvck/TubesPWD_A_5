@@ -71,8 +71,8 @@ ALTER TABLE `pembayaran`
         NOT NULL DEFAULT 'Menunggu',
     ADD INDEX `idx_pembayaran_status` (`status`);
 
--- Akun baru otomatis menjadi user. Promosikan akun admin secara manual
--- setelah migrasi dengan UPDATE pengguna SET role = 'admin' WHERE username = '...';
+-- Akun baru otomatis menjadi user. Setelah akun cariezadmin didaftarkan,
+-- jalankan migration_admin_cariezadmin.sql untuk memberinya role admin.
 ALTER TABLE `pengguna`
     ADD COLUMN `role` ENUM('user', 'admin') NOT NULL DEFAULT 'user';
 
