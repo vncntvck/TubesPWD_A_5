@@ -1566,3 +1566,12 @@ img.is-missing {
         font-size: 12px;
     }
 }
+
+.payment-submit { display: grid; gap: 10px; }
+.payment-submit__hint, .payment-submit__message { margin: 0; color: var(--text-muted, #64748b); }
+.payment-submit__field { margin-top: 4px; font-size: .9rem; font-weight: 700; }
+.payment-submit input[type="number"], .payment-submit input[type="file"] { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #d7dee8; border-radius: 10px; background: #fff; font: inherit; }
+.payment-submit__records { display: grid; gap: 6px; border-top: 1px solid #e5eaf0; padding-top: 10px; }
+.payment-submit__records p { margin: 0; }
+.payment-submit__records a { color: #2458a6; }
+.payment-submit button:disabled { opacity: .6; cursor: wait; }

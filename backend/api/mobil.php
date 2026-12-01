@@ -1,6 +1,8 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
-include '../config/koneksi.php';
+require_once __DIR__ . '/../config/auth.php';
+cariezMulaiSesi();
+require_once __DIR__ . '/../config/koneksi.php';
 require_once __DIR__ . '/../config/mobil_foto.php';
 
 function gagal($pesan, $kode = 500)
@@ -10,12 +12,18 @@ function gagal($pesan, $kode = 500)
     exit;
 }
 
+$isAdmin = cariezAdalahAdmin();
 $sql = "SELECT id_mobil, merek, model, varian, tahun_produksi, warna, jenis_transmisi,
-               harga, harga_kredit, kondisi, kategori, kilometer, foto_utama, status
-        FROM mobil
-        WHERE status = ?";
-$tipe = 's';
-$nilai = ['Tersedia'];
+               harga, harga_kredit, kondisi, kategori, kilometer, foto_utama, status,
+               kapasitas_cc, tenaga_hp, torsi_nm, kapasitas_kursi
+        FROM mobil WHERE 1 = 1";
+$tipe = '';
+$nilai = [];
+if (!$isAdmin) {
+    $sql .= " AND status = ?";
+    $tipe .= 's';
+    $nilai[] = 'Tersedia';
+}
 
 $filterKolom = [
     'kondisi' => 'kondisi',
@@ -87,7 +95,9 @@ if (!$stmt) {
     gagal('Gagal menyiapkan query katalog.');
 }
 
-$stmt->bind_param($tipe, ...$nilai);
+if ($nilai) {
+    $stmt->bind_param($tipe, ...$nilai);
+}
 if (!$stmt->execute()) {
     gagal('Gagal mengambil data katalog.');
 }

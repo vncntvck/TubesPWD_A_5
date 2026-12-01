@@ -14,6 +14,7 @@
     var params = new URLSearchParams(window.location.search);
     var idParam = params.get('id') || '';
     var carId   = /^\d+$/.test(idParam) ? parseInt(idParam, 10) : 0;
+    var mobilDetailAktif = null;
 
     /* Jika tidak ada ID, redirect ke katalog */
     if (!carId || carId < 1) {
@@ -246,6 +247,7 @@
        ISI DOM DARI DATA MOBIL
     ============================================================== */
     function isiDOM(mobil) {
+        mobilDetailAktif = mobil;
         var namaMobil = [mobil.merek, mobil.model].filter(hasValue).join(' ');
         var namaLengkap = [namaMobil, mobil.varian].filter(hasValue).join(' ') || 'Mobil #' + mobil.id_mobil;
 
@@ -287,6 +289,8 @@
         /* ── Harga & cicilan ─────────────────────────────────── */
         setText('infoHarga',   formatRupiah(mobil.harga));
         setText('infoCicilan', formatCicilan(mobil));
+        var creditLink = document.getElementById('btnSimulasiKredit');
+        if (creditLink) creditLink.href = 'simulasiKredit.xhtml?car=' + encodeURIComponent(mobil.id_mobil);
 
         /* ── Varian badge di tabel spesifikasi ──────────────── */
         setText('specsVarian', mobil.varian || namaMobil || 'Varian belum tersedia');
@@ -336,22 +340,20 @@
 
         /* ── Tombol Pesan Unit ───────────────────────────────── */
         var btnPesan = document.getElementById('btnPesanUnit');
-        if (btnPesan) btnPesan.setAttribute('href', 'pembayaran.xhtml?car=' + mobil.id_mobil);
-        var permintaanKendaraan = function (judul) {
-            var detailUnit = 'Unit: ' + namaLengkap + ' (ID ' + mobil.id_mobil + ')';
-            return 'mailto:hi@cariez.com?subject=' + encodeURIComponent(judul + ' - ' + namaLengkap) +
-                '&body=' + encodeURIComponent('Halo CARIEZ, saya ingin informasi untuk ' + detailUnit +
-                    '. Harga OTR: ' + formatRupiah(mobil.harga) + '.');
-        };
-        var btnTestDrive = document.getElementById('btnTestDrive');
-        var btnBrosur = document.getElementById('btnBrosur');
-        var btnKonsultasi = document.getElementById('btnKonsultasi');
-        var btnSpecs = document.getElementById('btnSpecs');
-        if (btnTestDrive) btnTestDrive.href = permintaanKendaraan('Permintaan test drive');
-        if (btnBrosur) btnBrosur.href = permintaanKendaraan('Permintaan brosur');
-        if (btnKonsultasi) btnKonsultasi.href = permintaanKendaraan('Konsultasi pembiayaan');
-        if (btnSpecs) btnSpecs.href = permintaanKendaraan('Permintaan lembar spesifikasi');
-
+        var btnPesanLabel = document.getElementById('btnPesanLabel');
+        var unitTersedia = mobil.status === 'Tersedia';
+        if (btnPesan && unitTersedia) {
+            btnPesan.setAttribute('href', 'pembayaran.xhtml?car=' + encodeURIComponent(mobil.id_mobil));
+            btnPesan.removeAttribute('aria-disabled');
+            btnPesan.removeAttribute('tabindex');
+            btnPesan.classList.remove('is-disabled');
+        } else if (btnPesan) {
+            btnPesan.removeAttribute('href');
+            btnPesan.setAttribute('aria-disabled', 'true');
+            btnPesan.setAttribute('tabindex', '-1');
+            if (btnPesanLabel) btnPesanLabel.textContent = mobil.status === 'Terjual' ? 'Unit Sudah Terjual' : 'Unit Sedang Dipesan';
+            btnPesan.classList.add('is-disabled');
+        }
         /* ── Galeri gambar ───────────────────────────────────── */
         var imgSet  = getImageSet(mobil.merek, mobil.model, mobil.foto_utama);
         var imgA    = document.getElementById('mainImgA');
@@ -404,6 +406,106 @@
         }
 
     }
+
+    /* Inquiry form: one native form handles test drives, consultations and brochures. */
+    var inquiryModal = document.getElementById('inquiryModal');
+    var inquiryForm = document.getElementById('inquiryForm');
+    var inquiryType = document.getElementById('inquiryType');
+    var inquirySchedule = document.getElementById('inquirySchedule');
+    var inquiryMessage = document.getElementById('inquiryMessage');
+    var inquirySubmit = document.getElementById('submitInquiry');
+
+    function syncInquiryType() {
+        var isTestDrive = inquiryType && inquiryType.value === 'Test Drive';
+        if (inquirySchedule) {
+            inquirySchedule.required = !!isTestDrive;
+            if (!isTestDrive) inquirySchedule.value = '';
+        }
+        var label = document.getElementById('inquiryScheduleLabel');
+        if (label) label.textContent = isTestDrive ? 'Jadwal test drive (wajib)' : 'Jadwal yang diinginkan (opsional)';
+    }
+
+    function bukaInquiry(jenis) {
+        if (!inquiryModal || !inquiryForm || !mobilDetailAktif) return;
+        inquiryForm.reset();
+        if (inquiryType) inquiryType.value = jenis;
+        syncInquiryType();
+        if (inquiryMessage) inquiryMessage.textContent = '';
+        if (inquirySubmit) inquirySubmit.disabled = false;
+        var vehicleName = [mobilDetailAktif.merek, mobilDetailAktif.model, mobilDetailAktif.varian].filter(hasValue).join(' ');
+        var vehicleLabel = document.getElementById('inquiryCarName');
+        if (vehicleLabel) vehicleLabel.textContent = vehicleName + ' · Rp ' + Number(mobilDetailAktif.harga || 0).toLocaleString('id-ID');
+        inquiryModal.hidden = false;
+        document.body.classList.add('d-inquiry-open');
+
+        fetch(API_BASE + 'profile.php', { credentials: 'same-origin', cache: 'no-store' })
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (result) {
+                if (!result || !result.status || !result.data) return;
+                var defaults = { inquiryName: result.data.nama_lengkap, inquiryEmail: result.data.email, inquiryPhone: result.data.no_hp };
+                Object.keys(defaults).forEach(function (id) {
+                    var field = document.getElementById(id);
+                    if (field && !field.value && defaults[id]) field.value = defaults[id];
+                });
+            }).catch(function () {});
+        var first = document.getElementById('inquiryName');
+        if (first) first.focus();
+    }
+
+    function tutupInquiry() {
+        if (!inquiryModal) return;
+        inquiryModal.hidden = true;
+        document.body.classList.remove('d-inquiry-open');
+        if (inquiryForm) inquiryForm.reset();
+        if (inquiryMessage) inquiryMessage.textContent = '';
+    }
+
+    [
+        ['btnTestDrive', 'Test Drive'], ['btnKonsultasi', 'Konsultasi'],
+        ['btnBrosur', 'Brosur'], ['btnSpecs', 'Brosur']
+    ].forEach(function (binding) {
+        var button = document.getElementById(binding[0]);
+        if (!button) return;
+        button.setAttribute('href', '#inquiryModal');
+        button.addEventListener('click', function (event) {
+            event.preventDefault();
+            bukaInquiry(binding[1]);
+        });
+    });
+    var closeInquiry = document.getElementById('closeInquiry');
+    if (closeInquiry) closeInquiry.addEventListener('click', tutupInquiry);
+    if (inquiryModal) inquiryModal.addEventListener('click', function (event) { if (event.target === inquiryModal) tutupInquiry(); });
+    if (inquiryType) inquiryType.addEventListener('change', syncInquiryType);
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && inquiryModal && !inquiryModal.hidden) tutupInquiry(); });
+    if (inquiryForm) inquiryForm.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (!inquiryForm.reportValidity() || !mobilDetailAktif) return;
+        var payload = {
+            car_id: Number(mobilDetailAktif.id_mobil),
+            jenis: inquiryType.value,
+            nama: document.getElementById('inquiryName').value.trim(),
+            email: document.getElementById('inquiryEmail').value.trim(),
+            no_hp: document.getElementById('inquiryPhone').value.trim(),
+            jadwal: inquirySchedule.value,
+            catatan: document.getElementById('inquiryNotes').value.trim()
+        };
+        if (inquirySubmit) inquirySubmit.disabled = true;
+        if (inquiryMessage) inquiryMessage.textContent = 'Mengirim permintaan…';
+        fetch(API_BASE + 'inquiry.php', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(function (response) {
+            return response.json().then(function (result) {
+                if (!response.ok || !result.status) throw new Error(result.pesan || 'Permintaan gagal dikirim.');
+                if (inquiryMessage) inquiryMessage.textContent = result.pesan + ' Nomor pengajuan: #' + result.data.id_inquiry;
+                if (inquiryForm) inquiryForm.reset();
+                syncInquiryType();
+            });
+        }).catch(function (error) {
+            if (inquiryMessage) inquiryMessage.textContent = error.message || 'Permintaan gagal dikirim.';
+        }).finally(function () { if (inquirySubmit) inquirySubmit.disabled = false; });
+    });
 
     /* ==============================================================
        FETCH DATA DARI API

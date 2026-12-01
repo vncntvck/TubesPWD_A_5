@@ -1,5 +1,7 @@
 <?php
-session_start();
+require_once __DIR__ . '/../config/auth.php';
+cariezMulaiSesi();
+cariezWajibAdmin();
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../config/koneksi.php';
 
@@ -60,11 +62,6 @@ function urlDokumen($baris)
         : null;
     unset($baris['has_file']);
     return $baris;
-}
-
-$idPengguna = (int) ($_SESSION['id_pengguna'] ?? 0);
-if ($idPengguna <= 0) {
-    responsDokumen(false, 'Silakan login terlebih dahulu.', null, 401);
 }
 
 $method = $_SERVER['REQUEST_METHOD'];

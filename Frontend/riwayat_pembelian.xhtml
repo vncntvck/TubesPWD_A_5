@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id" class="auth-pending">
+<head>
+    <title>Riwayat Pembelian | CARIEZ</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/ui-polish.css" />
+    <link rel="stylesheet" href="css/profile.css" />
+    <link rel="stylesheet" href="css/riwayat.css" />
+    <style type="text/css">html.auth-pending body { visibility: hidden; }</style>
+    <script src="js/authGuard.js" defer="defer"></script>
+    <script src="js/main.js" defer="defer"></script>
+    <script src="js/riwayatPembelian.js" defer="defer"></script>
+</head>
+<body>
+    <header class="navbar" id="navbar">
+        <a href="index.xhtml" class="nav__logo"><img src="Img/logo/Logo CARIEZ.png" alt="CARIEZ" /></a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka menu">&#9776;</button>
+        <nav class="nav-menu" id="navMenu"><a href="catalog.xhtml">KOLEKSI MOBIL</a><a href="aboutUs.xhtml">TENTANG KAMI</a></nav>
+        <div class="nav-actions"><a href="profile.xhtml" class="nav-action" aria-label="Profil akun">Profil</a></div>
+    </header>
+    <main class="profile-page history-page">
+        <header class="page-header"><h1>Riwayat Pembelian</h1><p>Pesanan, pembayaran, dan jadwal cicilan yang terhubung dengan akun Anda.</p></header>
+        <div class="profile-layout">
+            <aside class="settings-sidebar" aria-label="Navigasi akun"><nav class="settings-nav">
+                <a href="profile.xhtml" class="nav-link">Profil</a>
+                <a href="riwayat_pembelian.xhtml" class="nav-link nav-link--active" aria-current="page">Riwayat Pembelian</a>
+                <a href="kelola_keamanan.xhtml" class="nav-link">Keamanan &amp; Autentikasi</a>
+                <a href="login.xhtml" class="nav-link nav-link--danger" id="userLogoutLink">Keluar Akun</a>
+            </nav></aside>
+            <section class="profile-panel history-panel" aria-labelledby="historyTitle">
+                <div class="history-heading"><div><h2 id="historyTitle">Pesanan Saya</h2><p id="historyMessage" role="status" aria-live="polite">Memuat riwayat…</p></div><button id="refreshHistory" type="button" class="history-refresh">Perbarui</button></div>
+                <div id="historyList" class="history-list"></div>
+            </section>
+        </div>
+    </main>
+    <footer class="site-footer"><div class="site-footer__inner"><div class="site-footer__top"><div class="site-footer__brand"><a href="index.xhtml" class="site-footer__logo">CARIEZ</a><p class="site-footer__tagline">Find your drive. Define your character.</p></div><section class="site-footer__column" aria-label="Kontak showroom"><h2>Showroom</h2><address>Yogyakarta, Indonesia</address><a href="mailto:hi@cariez.com">hi@cariez.com</a></section></div><div class="site-footer__bottom"><p>&#169; 2026 CARIEZ. All rights reserved.</p></div></div></footer>
+</body>
+</html>

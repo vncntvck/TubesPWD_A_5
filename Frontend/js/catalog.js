@@ -116,8 +116,13 @@ document.addEventListener('DOMContentLoaded', function () {
         kartu.appendChild(info);
 
         /* -- Tombol detail dengan underline animasi -- */
-        var tombolDetail = buatElemen('a', 'car-card__link', 'Tanyakan harga');
-        tombolDetail.href = 'detail.xhtml?id=' + encodeURIComponent(mobil.id_mobil);
+        var tersedia = mobil.status === 'Tersedia';
+        var tombolDetail = buatElemen('a', 'car-card__link', tersedia ? 'Tanyakan harga' : 'Unit tidak tersedia');
+        if (tersedia) tombolDetail.href = 'detail.xhtml?id=' + encodeURIComponent(mobil.id_mobil);
+        else {
+            tombolDetail.setAttribute('aria-disabled', 'true');
+            tombolDetail.setAttribute('tabindex', '-1');
+        }
         kartu.appendChild(tombolDetail);
 
         return kartu;

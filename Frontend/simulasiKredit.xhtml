@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
+<head>
+    <title>Simulasi Kredit | CARIEZ</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/ui-polish.css" />
+    <link rel="stylesheet" href="css/simulasi.css" />
+    <script src="js/simulasiKredit.js" defer="defer"></script>
+</head>
+<body>
+    <header class="navbar" id="navbar"><a class="nav__logo" href="index.xhtml"><img src="Img/logo/Logo CARIEZ.png" alt="CARIEZ" /></a>
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka menu">&#9776;</button>
+        <nav class="nav-menu" id="navMenu"><a href="catalog.xhtml">Koleksi Mobil</a><a href="simulasiKredit.xhtml" aria-current="page">Simulasi Kredit</a><a href="index.xhtml#tentang">Tentang Kami</a></nav>
+        <div class="nav-actions"><a class="nav-action" href="profile.xhtml">Profil</a></div>
+    </header>
+    <main class="credit-page">
+        <section class="credit-card" aria-labelledby="creditTitle">
+            <p class="credit-eyebrow">PERENCANAAN PEMBIAYAAN</p>
+            <h1 id="creditTitle">Simulasi Kredit Mobil</h1>
+            <p class="credit-intro">Atur uang muka, tenor, dan bunga untuk melihat perkiraan angsuran bulanan.</p>
+            <p id="creditMessage" class="credit-message" role="status" aria-live="polite">Memuat daftar unit…</p>
+            <form id="creditForm">
+                <label for="creditCar">Pilih unit</label>
+                <select id="creditCar" required="required"><option value="">Pilih mobil</option></select>
+                <p class="credit-price">Harga unit <strong id="creditPrice">—</strong></p>
+                <div class="credit-grid">
+                    <div><label for="creditDp">Uang muka (%)</label><input id="creditDp" type="number" min="10" max="90" step="1" value="30" required="required" /></div>
+                    <div><label for="creditTerm">Tenor</label><select id="creditTerm"><option value="12">12 bulan</option><option value="24">24 bulan</option><option value="36">36 bulan</option><option value="48" selected="selected">48 bulan</option><option value="60">60 bulan</option><option value="72">72 bulan</option></select></div>
+                    <div><label for="creditRate">Bunga flat / tahun (%)</label><input id="creditRate" type="number" min="0" max="40" step="0.1" value="8" required="required" /></div>
+                </div>
+                <div class="credit-result"><span>Perkiraan angsuran per bulan</span><strong id="creditMonthly">—</strong><small id="creditResultNote">Pilih unit untuk menghitung estimasi.</small></div>
+                <a id="creditCarLink" class="credit-link" href="catalog.xhtml">Lihat detail unit</a>
+            </form>
+            <p class="credit-disclaimer">Estimasi menggunakan bunga flat dan belum termasuk biaya administrasi, asuransi, atau persetujuan lembaga pembiayaan.</p>
+        </section>
+    </main>
+    <script type="text/javascript" src="js/main.js" defer="defer"></script>
+</body>
+</html>

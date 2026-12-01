@@ -1,14 +1,21 @@
 <?php
-session_start();
-header('Content-Type: application/json');
-include '../config/koneksi.php';
+header('Content-Type: application/json; charset=utf-8');
+require_once __DIR__ . '/../config/auth.php';
+cariezMulaiSesi();
+require_once __DIR__ . '/../config/koneksi.php';
 
 $data = json_decode(file_get_contents('php://input'), true);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !is_array($data)) {
+    http_response_code(400);
+    echo json_encode(['status' => false, 'pesan' => 'Permintaan login tidak valid.']);
+    exit;
+}
 
 $username = $data['username'] ?? '';
 $password = $data['password'] ?? '';
 
 $query = $koneksi->prepare("SELECT * FROM pengguna WHERE username = ?");
+if (!$query) { http_response_code(500); echo json_encode(['status' => false, 'pesan' => 'Login gagal diproses.']); exit; }
 $query->bind_param("s", $username);
 $query->execute();
 $hasil = $query->get_result()->fetch_assoc();
@@ -28,5 +35,6 @@ if ($hasil && password_verify($password, $hasil['password'])) {
         'role'        => $role
     ]);
 } else {
+    http_response_code(401);
     echo json_encode(['status' => false, 'pesan' => 'Username atau password salah']);
 }

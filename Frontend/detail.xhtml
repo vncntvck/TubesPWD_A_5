@@ -121,7 +121,7 @@
                         <strong class="d-price-box__amount" id="infoHarga">Belum tersedia</strong>
                         <div class="d-price-box__cicilan">
                             Estimasi cicilan (DP 30%, 48 bulan) <strong id="infoCicilan">Memuat...</strong>
-                            <a href="#d-promo" class="d-price-box__sim">Simulasi Cicilan</a>
+                            <a href="simulasiKredit.xhtml" class="d-price-box__sim" id="btnSimulasiKredit">Simulasi Cicilan</a>
                         </div>
                     </div>
 
@@ -137,21 +137,21 @@
                     <!-- CTA Buttons -->
                     <div class="d-cta">
                         <a href="pembayaran.xhtml" class="d-btn d-btn--primary d-btn--full" id="btnPesanUnit">
-                            Pesan Unit Sekarang
+                            <span id="btnPesanLabel">Pesan Unit Sekarang</span>
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <line x1="5" y1="12" x2="19" y2="12"/>
                                 <polyline points="12 5 19 12 12 19"/>
                             </svg>
                         </a>
                         <div class="d-cta__row">
-                            <a href="#" class="d-btn d-btn--outline" id="btnTestDrive">
+                            <a href="#inquiryModal" class="d-btn d-btn--outline" id="btnTestDrive">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
                                     <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
                                 </svg>
                                 Booking Test Drive
                             </a>
-                            <a href="#" class="d-btn d-btn--ghost" id="btnBrosur">
+                            <a href="#inquiryModal" class="d-btn d-btn--ghost" id="btnBrosur">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                                     <polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
@@ -249,7 +249,7 @@
                         </tbody>
                     </table>
 
-                    <a href="#" class="d-specs-more" id="btnSpecs">
+                    <a href="#inquiryModal" class="d-specs-more" id="btnSpecs">
                         Lihat lembar spesifikasi selengkapnya
                         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <polyline points="9 18 15 12 9 6"/>
@@ -333,13 +333,41 @@
             <div class="site-footer__bottom">
                 <p>&#169; <span id="tahun">2026</span> CARIEZ. All rights reserved.</p>
                 <nav class="site-footer__links" aria-label="Tautan footer">
-                    <a href="#">Kebijakan</a><span aria-hidden="true">|</span>
-                    <a href="#">Syarat</a><span aria-hidden="true">|</span>
-                    <a href="#">Showroom</a>
+                    <span class="footer-link-placeholder" aria-disabled="true">Kebijakan (Segera Hadir)</span><span aria-hidden="true">|</span>
+                    <span class="footer-link-placeholder" aria-disabled="true">Syarat (Segera Hadir)</span><span aria-hidden="true">|</span>
+                    <span class="footer-link-placeholder" aria-disabled="true">Showroom</span>
                 </nav>
             </div>
         </div>
     </footer>
+
+    <div class="d-inquiry-overlay" id="inquiryModal" hidden="hidden">
+        <section class="d-inquiry-modal" role="dialog" aria-modal="true" aria-labelledby="inquiryTitle">
+            <button class="d-inquiry-close" id="closeInquiry" type="button" aria-label="Tutup">×</button>
+            <h2 id="inquiryTitle">Ajukan Permintaan</h2>
+            <p id="inquiryCarName" class="d-inquiry-car"></p>
+            <form id="inquiryForm">
+                <label for="inquiryType">Jenis permintaan</label>
+                <select id="inquiryType" name="jenis" required="required">
+                    <option value="Test Drive">Test Drive</option>
+                    <option value="Konsultasi">Konsultasi</option>
+                    <option value="Brosur">Permintaan Brosur</option>
+                </select>
+                <label for="inquiryName">Nama</label>
+                <input id="inquiryName" name="nama" type="text" maxlength="150" autocomplete="name" required="required" />
+                <div class="d-inquiry-grid">
+                    <div><label for="inquiryEmail">Email</label><input id="inquiryEmail" name="email" type="email" maxlength="254" autocomplete="email" required="required" /></div>
+                    <div><label for="inquiryPhone">Nomor telepon</label><input id="inquiryPhone" name="no_hp" type="tel" maxlength="30" autocomplete="tel" pattern="[0-9+() .-]{8,30}" required="required" /></div>
+                </div>
+                <label for="inquirySchedule" id="inquiryScheduleLabel">Jadwal test drive</label>
+                <input id="inquirySchedule" name="jadwal" type="datetime-local" />
+                <label for="inquiryNotes">Catatan</label>
+                <textarea id="inquiryNotes" name="catatan" rows="4" maxlength="3000" placeholder="Waktu yang diinginkan atau informasi tambahan"></textarea>
+                <p id="inquiryMessage" class="d-inquiry-message" role="status" aria-live="polite"></p>
+                <button class="d-btn d-btn--primary d-inquiry-submit" id="submitInquiry" type="submit">Kirim Permintaan</button>
+            </form>
+        </section>
+    </div>
 
     <script src="js/detail.js" defer="defer"></script>
 

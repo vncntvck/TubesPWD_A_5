@@ -8,6 +8,8 @@
     var params = new URLSearchParams(window.location.search);
     var idParam = params.get('car') || '';
     var carId = /^\d+$/.test(idParam) ? parseInt(idParam, 10) : 0;
+    var orderParam = params.get('order') || '';
+    var hasOrderContext = /^\d+$/.test(orderParam) && parseInt(orderParam, 10) > 0;
     var apiBase = new URL('../backend/api/', window.location.href).href;
     var fallbackImage = 'Img/unit-belum-tersedia.svg';
     var biayaAdmin = 2500000;
@@ -143,7 +145,16 @@
                 window.location.replace('catalog.xhtml');
                 return null;
             }
-            return renderVehicle(result.data);
+            if (result.data.status !== 'Tersedia' && !hasOrderContext) {
+                showError(result.data.status === 'Terjual' ? 'Unit ini sudah terjual.' : 'Unit ini sedang dipesan dan tidak dapat dipesan kembali.');
+                return null;
+            }
+            var stateResult = renderVehicle(result.data);
+            if (hasOrderContext) {
+                var next = document.getElementById('nextBtn');
+                if (next) next.hidden = true;
+            }
+            return stateResult;
         })
         .catch(function (error) {
             showError(error.message || 'Data unit gagal dimuat. Coba muat ulang halaman.');

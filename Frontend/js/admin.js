@@ -22,7 +22,7 @@
     }
 
     function safeText(val, fallback) {
-        return (val !== null && val !== undefined && val !== '') ? val : (fallback || '—');
+        return escapeHtml((val !== null && val !== undefined && val !== '') ? val : (fallback || '—'));
     }
 
     function escapeHtml(value) {
@@ -52,7 +52,7 @@
         };
         var div = document.createElement('div');
         div.className = 'toast toast--' + type;
-        div.innerHTML = (icons[type] || icons.info) + '<span>' + message + '</span>';
+        div.innerHTML = (icons[type] || icons.info) + '<span>' + escapeHtml(message) + '</span>';
         toastContainer.appendChild(div);
         setTimeout(function () {
             div.style.opacity = '0';
@@ -65,11 +65,13 @@
     function statusBadge(status) {
         var map = {
             'Tersedia':   'green',
+            'Dipesan':    'yellow',
             'Terjual':    'muted',
             'Diproses':   'blue',
             'Selesai':    'green',
             'Menunggu':   'yellow',
             'Dibatalkan': 'red',
+            'Dijadwalkan': 'blue',
             'Dikonfirmasi': 'green',
             'Ditolak':    'red',
             'Terverifikasi': 'green'
@@ -81,13 +83,26 @@
     function kondisiBadge(kondisi) {
         return kondisi === 'Baru'
             ? '<span class="badge badge--blue">' + kondisi + '</span>'
-            : '<span class="badge badge--orange">' + kondisi + '</span>';
+            : '<span class="badge badge--orange">' + escapeHtml(kondisi) + '</span>';
     }
 
     /* ============================================================
        NAVIGATION — Single Page App
        ============================================================ */
     var currentPage = 'dashboard';
+    var globalSearch = el('globalSearch');
+
+    function terapkanPencarianGlobal() {
+        if (!globalSearch) return;
+        var query = globalSearch.value.trim().toLowerCase();
+        var page = el('page-' + currentPage);
+        if (!page) return;
+        page.querySelectorAll('tbody tr').forEach(function (row) {
+            row.hidden = !!query && (row.textContent || '').toLowerCase().indexOf(query) === -1;
+        });
+    }
+
+    if (globalSearch) globalSearch.addEventListener('input', terapkanPencarianGlobal);
 
     function navigate(page) {
         /* Deactivate all pages */
@@ -112,7 +127,8 @@
             transaksi:   'Transaksi',
             pembayaran:  'Pembayaran',
             riwayat:     'Riwayat Servis',
-            pengguna:   'Verifikasi KTP'
+            pengguna:   'Verifikasi KTP',
+            inquiry:    'Inquiry & Test Drive'
         };
         var topTitle = el('topbarTitle');
         if (topTitle) topTitle.textContent = titles[page] || page;
@@ -122,6 +138,7 @@
 
         /* Load data for the page */
         pageLoaders[page] && pageLoaders[page]();
+        terapkanPencarianGlobal();
     }
 
     /* ---- Sidebar links ---- */
@@ -383,7 +400,7 @@
                 renderMobil(daftarMobil);
             })
             .catch(function () {
-                tbody.innerHTML = '<tr><td colspan="8" class="empty-state"><p>Gagal memuat data mobil.</p></td></tr>';
+                tbody.innerHTML = '<tr><td colspan="9" class="empty-state"><p>Gagal memuat data mobil.</p></td></tr>';
             });
     }
 
@@ -393,33 +410,40 @@
         tbody.innerHTML = '';
 
         if (data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>Tidak ada data mobil.</p></div></td></tr>';
+            tbody.innerHTML = '<tr><td colspan="9"><div class="empty-state"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>Tidak ada data mobil.</p></div></td></tr>';
             return;
         }
 
         data.forEach(function (m) {
-            var imgSrc = m.foto_utama
-                ? new URL(m.foto_utama.replace(/\\/g, '/'), window.location.href).href
-                : '';
+            var imgSrc = '';
+            if (typeof m.foto_utama === 'string' && m.foto_utama.trim()) {
+                try {
+                    var imageUrl = new URL(m.foto_utama.replace(/\\/g, '/'), window.location.href);
+                    if (imageUrl.protocol === 'http:' || imageUrl.protocol === 'https:') imgSrc = imageUrl.href;
+                } catch (ignore) {}
+            }
+            var mobileId = Number(m.id_mobil);
             tbody.insertAdjacentHTML('beforeend',
                 '<tr>' +
-                '<td><span class="td-muted">#' + m.id_mobil + '</span></td>' +
+                '<td><span class="td-muted">#' + mobileId + '</span></td>' +
                 '<td>' +
-                (imgSrc ? '<img class="car-row-img" src="' + imgSrc + '" alt="" />' : '<div class="car-row-img" style="display:flex;align-items:center;justify-content:center;color:var(--text-muted)">?</div>') +
+                (imgSrc ? '<img class="car-row-img" src="' + escapeHtml(imgSrc) + '" alt="" />' : '<div class="car-row-img" style="display:flex;align-items:center;justify-content:center;color:var(--text-muted)">?</div>') +
                 '</td>' +
                 '<td><div class="car-row-name">' + safeText(m.merek) + ' ' + safeText(m.model) + '</div><div class="car-row-sub">' + safeText(m.varian) + ' · ' + safeText(m.tahun_produksi) + '</div></td>' +
                 '<td>' + kondisiBadge(m.kondisi || 'Bekas') + '</td>' +
                 '<td>' + safeText(m.kategori) + '</td>' +
                 '<td>' + rupiah(m.harga) + '</td>' +
                 '<td>' + (m.kilometer ? Number(m.kilometer).toLocaleString('id-ID') + ' km' : '—') + '</td>' +
+                '<td>' + statusBadge(m.status) + '</td>' +
                 '<td>' +
                 '<div style="display:flex;gap:6px">' +
-                '<button class="btn btn-secondary btn-sm" onclick="adminApp.editMobil(' + m.id_mobil + ')">Edit</button>' +
+                '<button class="btn btn-secondary btn-sm" type="button" data-edit-mobil="' + mobileId + '">Edit</button>' +
                 '</div>' +
                 '</td>' +
                 '</tr>'
             );
         });
+        terapkanPencarianGlobal();
     }
 
     /* Filter mobil */
@@ -440,6 +464,11 @@
 
     if (mobilSearch) mobilSearch.addEventListener('input', filterMobil);
     if (mobilFilterKategori) mobilFilterKategori.addEventListener('change', filterMobil);
+    var mobilBody = el('mobilBody');
+    if (mobilBody) mobilBody.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-edit-mobil]');
+        if (button) editMobil(Number(button.getAttribute('data-edit-mobil')));
+    });
 
     /* ============================================================
        TRANSAKSI PAGE
@@ -449,7 +478,7 @@
     function loadTransaksi() {
         var tbody = el('transaksiBody');
         if (!tbody) return;
-        tbody.innerHTML = '<tr><td colspan="7"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></td></tr>';
 
         fetch(API + 'transaksi.php')
             .then(function (r) { return r.json(); })
@@ -458,7 +487,7 @@
                 renderTransaksi(daftarTransaksi);
             })
             .catch(function () {
-                tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><p>Gagal memuat data transaksi.</p></div></td></tr>';
+                tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><p>Gagal memuat data transaksi.</p></div></td></tr>';
             });
     }
 
@@ -468,23 +497,30 @@
         tbody.innerHTML = '';
 
         if (data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><p>Tidak ada transaksi.</p></div></td></tr>';
+            tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><p>Tidak ada transaksi.</p></div></td></tr>';
             return;
         }
 
         data.forEach(function (t) {
+            var transactionId = Number(t.id_transaksi);
+            var statuses = ['Menunggu', 'Diproses', 'Selesai', 'Dibatalkan'];
+            var options = statuses.map(function (status) {
+                return '<option value="' + status + '"' + (t.status === status ? ' selected="selected"' : '') + '>' + status + '</option>';
+            }).join('');
             tbody.insertAdjacentHTML('beforeend',
                 '<tr>' +
-                '<td><strong>#' + t.id_transaksi + '</strong></td>' +
+                '<td><strong>#' + transactionId + '</strong></td>' +
                 '<td>' + safeText(t.username) + '<br><span class="td-muted">' + safeText(t.email) + '</span></td>' +
                 '<td>' + safeText(t.merek) + ' ' + safeText(t.model) + '<br><span class="td-muted">' + safeText(t.varian) + '</span></td>' +
                 '<td>' + rupiah(t.total_harga) + '</td>' +
                 '<td>' + safeText(t.metode_pembayaran) + '</td>' +
                 '<td>' + statusBadge(t.status) + '</td>' +
                 '<td>' + tanggal(t.tanggal_transaksi) + '</td>' +
+                '<td class="transaction-status-actions"><select aria-label="Status transaksi ' + transactionId + '" data-transaction-status="' + transactionId + '">' + options + '</select><button class="btn btn-secondary btn-sm" type="button" data-save-transaction="' + transactionId + '">Simpan</button></td>' +
                 '</tr>'
             );
         });
+        terapkanPencarianGlobal();
     }
 
     /* Filter transaksi */
@@ -503,6 +539,28 @@
 
     if (transaksiSearch) transaksiSearch.addEventListener('input', filterTransaksi);
     if (transaksiFilterStatus) transaksiFilterStatus.addEventListener('change', filterTransaksi);
+    var transaksiBody = el('transaksiBody');
+    if (transaksiBody) transaksiBody.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-save-transaction]');
+        if (!button) return;
+        var id = Number(button.getAttribute('data-save-transaction'));
+        var select = transaksiBody.querySelector('[data-transaction-status="' + id + '"]');
+        if (!id || !select) return;
+        button.disabled = true;
+        fetch(API + 'transaksi.php', {
+            method: 'PUT', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id_transaksi: id, status: select.value })
+        }).then(function (response) {
+            return response.json().then(function (result) {
+                if (!response.ok || !result.status) throw new Error(result.pesan || 'Status transaksi gagal diperbarui.');
+                showToast(result.pesan, 'success');
+                loadTransaksi();
+                loadMobil();
+            });
+        }).catch(function (error) { showToast(error.message || 'Koneksi gagal.', 'error'); })
+          .finally(function () { button.disabled = false; });
+    });
 
     /* ============================================================
        PEMBAYARAN PAGE
@@ -512,7 +570,7 @@
     function loadPembayaran() {
         var tbody = el('pembayaranBody');
         if (!tbody) return;
-        tbody.innerHTML = '<tr><td colspan="6"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></td></tr>';
 
         fetch(API + 'pembayaran.php')
             .then(function (r) { return r.json(); })
@@ -521,7 +579,7 @@
                 renderPembayaran(daftarPembayaran);
             })
             .catch(function () {
-                tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><p>Gagal memuat data pembayaran.</p></div></td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><p>Gagal memuat data pembayaran.</p></div></td></tr>';
             });
     }
 
@@ -531,11 +589,19 @@
         tbody.innerHTML = '';
 
         if (data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><p>Tidak ada pembayaran.</p></div></td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><p>Tidak ada pembayaran.</p></div></td></tr>';
             return;
         }
 
         data.forEach(function (p) {
+            var paymentId = Number(p.id_pembayaran);
+            var statuses = ['Menunggu', 'Dikonfirmasi', 'Ditolak'];
+            var options = statuses.map(function (status) {
+                return '<option value="' + status + '"' + (p.status === status ? ' selected="selected"' : '') + '>' + status + '</option>';
+            }).join('');
+            var proof = typeof p.bukti_pembayaran === 'string' && /^lihat_berkas\.php\?jenis=bukti&id=\d+$/.test(p.bukti_pembayaran)
+                ? '<a href="' + escapeHtml(API + p.bukti_pembayaran) + '" target="_blank" rel="noopener">Lihat bukti</a>'
+                : '<span class="td-muted">Belum ada bukti</span>';
             tbody.insertAdjacentHTML('beforeend',
                 '<tr>' +
                 '<td><strong>#' + p.id_pembayaran + '</strong></td>' +
@@ -544,9 +610,11 @@
                 '<td>' + rupiah(p.jumlah_pembayaran) + '</td>' +
                 '<td>' + safeText(p.metode_pembayaran) + '</td>' +
                 '<td>' + statusBadge(p.status) + '</td>' +
+                '<td><div class="transaction-status-actions">' + proof + '<select aria-label="Status pembayaran ' + paymentId + '" data-payment-status="' + paymentId + '">' + options + '</select><button class="btn btn-secondary btn-sm" type="button" data-save-payment="' + paymentId + '">Simpan</button></div></td>' +
                 '</tr>'
             );
         });
+        terapkanPencarianGlobal();
     }
 
     var pembayaranFilterStatus = el('pembayaranFilterStatus');
@@ -560,6 +628,28 @@
     }
 
     if (pembayaranFilterStatus) pembayaranFilterStatus.addEventListener('change', filterPembayaran);
+    var pembayaranBody = el('pembayaranBody');
+    if (pembayaranBody) pembayaranBody.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-save-payment]');
+        if (!button) return;
+        var id = Number(button.getAttribute('data-save-payment'));
+        var select = pembayaranBody.querySelector('[data-payment-status="' + id + '"]');
+        if (!id || !select) return;
+        button.disabled = true;
+        fetch(API + 'pembayaran.php', {
+            method: 'PUT', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id_pembayaran: id, status: select.value })
+        }).then(function (response) {
+            return response.json().then(function (result) {
+                if (!response.ok || !result.status) throw new Error(result.pesan || 'Status pembayaran gagal diperbarui.');
+                showToast(result.pesan || 'Status pembayaran diperbarui.', 'success');
+                loadPembayaran();
+            });
+        }).catch(function (error) {
+            showToast(error.message || 'Koneksi gagal.', 'error');
+        }).finally(function () { button.disabled = false; });
+    });
 
     /* ============================================================
        VERIFIKASI KTP
@@ -616,16 +706,17 @@
             ktpBody.insertAdjacentHTML('beforeend',
                 '<tr>' +
                 '<td><strong>#' + idPembeli + '</strong></td>' +
-                '<td>' + escapeHtml(safeText(ktp.nama_lengkap)) + '</td>' +
-                '<td>' + escapeHtml(safeText(ktp.username)) + '<br><span class="td-muted">' +
-                escapeHtml(safeText(ktp.email)) + '</span></td>' +
-                '<td>' + escapeHtml(safeText(ktp.nik)) + '</td>' +
+                '<td>' + safeText(ktp.nama_lengkap) + '</td>' +
+                '<td>' + safeText(ktp.username) + '<br><span class="td-muted">' +
+                safeText(ktp.email) + '</span></td>' +
+                '<td>' + safeText(ktp.nik) + '</td>' +
                 '<td>' + viewLink + '</td>' +
                 '<td>' + statusBadge(ktp.status_verifikasi) + '</td>' +
                 '<td>' + reviewActions + '</td>' +
                 '</tr>'
             );
         });
+        terapkanPencarianGlobal();
     }
 
     function filterVerifikasiKtp() {
@@ -675,6 +766,81 @@
     }
 
     /* ============================================================
+       INQUIRY & TEST DRIVE
+       ============================================================ */
+    var daftarInquiry = [];
+    var inquiryBody = el('inquiryBody');
+
+    function loadInquiry() {
+        if (!inquiryBody) return;
+        inquiryBody.innerHTML = '<tr><td colspan="7"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></td></tr>';
+        fetch(API + 'inquiry.php', { credentials: 'same-origin', cache: 'no-store' })
+            .then(function (response) {
+                return response.json().then(function (result) {
+                    if (!response.ok || !result.status || !Array.isArray(result.data)) throw new Error(result.pesan || 'Daftar inquiry gagal dimuat.');
+                    daftarInquiry = result.data;
+                    renderInquiry(daftarInquiry);
+                });
+            })
+            .catch(function (error) {
+                inquiryBody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><p>' + escapeHtml(error.message || 'Daftar inquiry gagal dimuat.') + '</p></div></td></tr>';
+            });
+    }
+
+    function renderInquiry(rows) {
+        if (!inquiryBody) return;
+        inquiryBody.textContent = '';
+        if (!rows.length) {
+            inquiryBody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><p>Belum ada pengajuan inquiry.</p></div></td></tr>';
+            return;
+        }
+        rows.forEach(function (item) {
+            var id = Number(item.id_inquiry);
+            var options = ['Menunggu', 'Dijadwalkan', 'Selesai', 'Ditolak'].map(function (status) {
+                return '<option value="' + status + '"' + (item.status === status ? ' selected="selected"' : '') + '>' + status + '</option>';
+            }).join('');
+            var unit = [item.merek, item.model, item.varian].filter(Boolean).join(' ') || ('Mobil #' + item.car_id);
+            var schedule = item.jadwal ? String(item.jadwal).replace('T', ' ').slice(0, 16) : 'Belum ditentukan';
+            inquiryBody.insertAdjacentHTML('beforeend',
+                '<tr>' +
+                '<td><strong>#' + id + '</strong><br><span class="td-muted">' + tanggal(item.dibuat_pada) + '</span></td>' +
+                '<td>' + safeText(item.jenis) + '<br><span class="td-muted">' + safeText(unit) + '</span></td>' +
+                '<td>' + safeText(item.nama) + '<br><span class="td-muted">' + safeText(item.email) + '<br>' + safeText(item.no_hp) + '</span></td>' +
+                '<td>' + safeText(schedule) + '</td>' +
+                '<td>' + safeText(item.catatan, '—') + '</td>' +
+                '<td>' + statusBadge(item.status) + '</td>' +
+                '<td class="transaction-status-actions"><select aria-label="Status inquiry ' + id + '" data-inquiry-status="' + id + '">' + options + '</select><button class="btn btn-secondary btn-sm" type="button" data-save-inquiry="' + id + '">Simpan</button></td>' +
+                '</tr>'
+            );
+        });
+        terapkanPencarianGlobal();
+    }
+
+    var refreshInquiry = el('refreshInquiry');
+    if (refreshInquiry) refreshInquiry.addEventListener('click', loadInquiry);
+    if (inquiryBody) inquiryBody.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-save-inquiry]');
+        if (!button) return;
+        var id = Number(button.getAttribute('data-save-inquiry'));
+        var select = inquiryBody.querySelector('[data-inquiry-status="' + id + '"]');
+        if (!id || !select) return;
+        button.disabled = true;
+        fetch(API + 'inquiry.php', {
+            method: 'PUT', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ id_inquiry: id, status: select.value })
+        }).then(function (response) {
+            return response.json().then(function (result) {
+                if (!response.ok || !result.status) throw new Error(result.pesan || 'Status inquiry gagal diperbarui.');
+                showToast(result.pesan || 'Status inquiry diperbarui.', 'success');
+                loadInquiry();
+            });
+        }).catch(function (error) {
+            showToast(error.message || 'Status inquiry gagal diperbarui.', 'error');
+        }).finally(function () { button.disabled = false; });
+    });
+
+    /* ============================================================
        RIWAYAT SERVIS PAGE
        ============================================================ */
     var daftarRiwayat = [];
@@ -717,6 +883,7 @@
                 '</tr>'
             );
         });
+                terapkanPencarianGlobal();
     }
 
     /* ============================================================
@@ -777,11 +944,72 @@
     }
 
     /* ============================================================
-       EDIT MOBIL (placeholder — bisa dikembangkan)
+       EDIT MOBIL
        ============================================================ */
-    function editMobil(idMobil) {
-        showToast('Fitur edit mobil #' + idMobil + ' akan segera tersedia.', 'info');
+    var modalEditMobil = el('modalEditMobil');
+    var formEditMobil = el('formEditMobil');
+    var editMobilMessage = el('editMobilMessage');
+
+    function fieldVal(form, name) {
+        return form.elements[name] ? form.elements[name].value : '';
     }
+
+    function isiFieldEdit(name, value) {
+        var field = formEditMobil && formEditMobil.elements[name];
+        if (field) field.value = value === null || value === undefined ? '' : value;
+    }
+
+    function tutupEditMobil() {
+        if (modalEditMobil) modalEditMobil.classList.remove('is-open');
+        if (formEditMobil) formEditMobil.reset();
+        if (editMobilMessage) editMobilMessage.textContent = '';
+    }
+
+    function editMobil(idMobil) {
+        var mobil = daftarMobil.find(function (item) { return Number(item.id_mobil) === Number(idMobil); });
+        if (!mobil || !formEditMobil || !modalEditMobil) {
+            showToast('Data unit tidak ditemukan. Muat ulang daftar mobil.', 'error');
+            return;
+        }
+        isiFieldEdit('id_mobil', mobil.id_mobil);
+        ['harga', 'harga_kredit', 'tahun_produksi', 'warna', 'jenis_transmisi', 'kilometer', 'kondisi', 'kategori', 'kapasitas_cc', 'tenaga_hp', 'torsi_nm', 'kapasitas_kursi', 'status'].forEach(function (key) { isiFieldEdit(key, mobil[key]); });
+        var name = el('editMobilName');
+        if (name) name.textContent = [mobil.merek, mobil.model, mobil.varian].filter(Boolean).join(' ');
+        modalEditMobil.classList.add('is-open');
+        var first = formEditMobil.elements.harga;
+        if (first) first.focus();
+    }
+
+    var closeEditButtons = [el('closeEditMobil'), el('cancelEditMobil')];
+    closeEditButtons.forEach(function (button) { if (button) button.addEventListener('click', tutupEditMobil); });
+    if (modalEditMobil) modalEditMobil.addEventListener('click', function (event) { if (event.target === modalEditMobil) tutupEditMobil(); });
+
+    if (formEditMobil) formEditMobil.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (!formEditMobil.reportValidity()) return;
+        var payload = { id_mobil: Number(fieldVal(formEditMobil, 'id_mobil')) };
+        ['harga', 'harga_kredit', 'tahun_produksi', 'warna', 'jenis_transmisi', 'kilometer', 'kondisi', 'kategori', 'kapasitas_cc', 'tenaga_hp', 'torsi_nm', 'kapasitas_kursi', 'status'].forEach(function (key) {
+            var value = fieldVal(formEditMobil, key);
+            payload[key] = value === '' ? null : (formEditMobil.elements[key].type === 'number' ? Number(value) : value);
+        });
+        var button = el('saveEditMobil');
+        if (button) button.disabled = true;
+        if (editMobilMessage) editMobilMessage.textContent = 'Menyimpan perubahan…';
+        fetch(API + 'update_mobil.php', {
+            method: 'PUT', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(function (response) {
+            return response.json().then(function (result) {
+                if (!response.ok || !result.status) throw new Error(result.pesan || 'Unit gagal diperbarui.');
+                showToast(result.pesan, 'success');
+                tutupEditMobil();
+                loadMobil();
+            });
+        }).catch(function (error) {
+            if (editMobilMessage) editMobilMessage.textContent = error.message || 'Koneksi gagal.';
+        }).finally(function () { if (button) button.disabled = false; });
+    });
 
     /* ============================================================
        PAGE LOADERS MAP
@@ -792,7 +1020,8 @@
         transaksi:  loadTransaksi,
         pembayaran: loadPembayaran,
         riwayat:    loadRiwayat,
-        pengguna:   loadVerifikasiKtp
+        pengguna:   loadVerifikasiKtp,
+        inquiry:    loadInquiry
     };
 
     /* ============================================================
@@ -809,9 +1038,6 @@
             });
         });
     }
-
-    /* ---- Expose globally for inline onclick ---- */
-    window.adminApp = { editMobil: editMobil };
 
     /* ---- INIT ---- */
     navigate('dashboard');

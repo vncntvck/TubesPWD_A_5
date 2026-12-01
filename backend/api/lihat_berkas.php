@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . '/../config/auth.php';
+cariezMulaiSesi();
 require_once __DIR__ . '/../config/koneksi.php';
 
 $idPengguna = (int) ($_SESSION['id_pengguna'] ?? 0);

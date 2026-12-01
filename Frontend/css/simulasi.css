@@ -1,0 +1,19 @@
+.credit-page { min-height: calc(100vh - 90px); padding: 54px 20px; background: #f4f6f8; }
+.credit-card { width: min(100%, 760px); margin: 0 auto; padding: clamp(24px, 5vw, 44px); border-radius: 20px; background: #fff; box-shadow: 0 16px 50px rgba(25, 37, 55, .08); }
+.credit-eyebrow { margin: 0 0 8px; color: #b2751c; font-size: .75rem; font-weight: 700; letter-spacing: .12em; }
+.credit-card h1 { margin: 0; color: #172033; font-size: clamp(1.7rem, 4vw, 2.5rem); }
+.credit-intro, .credit-disclaimer { color: #657086; line-height: 1.65; }
+.credit-message { min-height: 1.3em; color: #667085; }
+#creditForm { display: grid; gap: 12px; }
+#creditForm label { color: #344054; font-weight: 600; }
+#creditForm input, #creditForm select { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #d5dce6; border-radius: 9px; background: #fff; font: inherit; }
+.credit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.credit-grid > div { display: grid; gap: 8px; }
+.credit-price { display: flex; justify-content: space-between; gap: 12px; color: #667085; }
+.credit-price strong { color: #172033; }
+.credit-result { display: grid; gap: 5px; margin-top: 8px; padding: 20px; border-radius: 13px; background: #f5f8fc; color: #536176; }
+.credit-result strong { color: #153e70; font-size: clamp(1.5rem, 4vw, 2rem); }
+.credit-result small { line-height: 1.5; }
+.credit-link { color: #1d5b9d; font-weight: 700; }
+.credit-disclaimer { margin: 22px 0 0; font-size: .82rem; }
+@media (max-width: 600px) { .credit-page { padding: 22px 12px; } .credit-grid { grid-template-columns: 1fr; gap: 10px; } .credit-price { flex-direction: column; gap: 4px; } }

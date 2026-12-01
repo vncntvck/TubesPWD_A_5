@@ -1,5 +1,7 @@
 <?php
-session_start();
+require_once __DIR__ . '/../config/auth.php';
+cariezMulaiSesi();
+cariezWajibAdmin();
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../config/koneksi.php';
 
@@ -18,10 +20,6 @@ function inputDetailPemeriksaan()
 {
     $input = json_decode(file_get_contents('php://input'), true);
     return is_array($input) ? $input : [];
-}
-
-if ((int) ($_SESSION['id_pengguna'] ?? 0) <= 0) {
-    responsDetailPemeriksaan(false, 'Silakan login terlebih dahulu.', null, 401);
 }
 
 $method = $_SERVER['REQUEST_METHOD'];

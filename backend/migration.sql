@@ -75,3 +75,4 @@ ALTER TABLE `pembayaran`
 -- setelah migrasi dengan UPDATE pengguna SET role = 'admin' WHERE username = '...';
 ALTER TABLE `pengguna`
     ADD COLUMN `role` ENUM('user', 'admin') NOT NULL DEFAULT 'user';
+

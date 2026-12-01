@@ -1,6 +1,7 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
-session_start();
+require_once __DIR__ . '/../config/auth.php';
+cariezMulaiSesi();
 require_once __DIR__ . '/../config/koneksi.php';
 
 function kirimRespons($status, $pesan, $data = null, $kodeHttp = 200)
@@ -24,6 +25,8 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 // GET — ambil semua atau satu pembayaran
 if ($method === 'GET') {
+    $idPenggunaSesi = cariezPenggunaLogin();
+    if ($idPenggunaSesi <= 0) kirimRespons(false, 'Silakan login untuk melihat pembayaran.', null, 401);
     if (isset($_GET['id'])) {
         $id = (int) $_GET['id'];
         if ($id <= 0) kirimRespons(false, 'ID pembayaran tidak valid.', null, 400);
@@ -38,6 +41,10 @@ if ($method === 'GET') {
         );
         if (!$query) kirimRespons(false, 'Query gagal disiapkan.', null, 500);
         $query->bind_param('i', $id);
+    } elseif (!cariezAdalahAdmin()) {
+        $query = $koneksi->prepare('SELECT pb.* FROM pembayaran pb INNER JOIN transaksi t ON pb.id_transaksi = t.id_transaksi WHERE t.id_pengguna = ? ORDER BY pb.tanggal_pembayaran DESC');
+        if (!$query) kirimRespons(false, 'Query gagal disiapkan.', null, 500);
+        $query->bind_param('i', $idPenggunaSesi);
     } elseif (isset($_GET['id_transaksi'])) {
         $idTransaksi = (int) $_GET['id_transaksi'];
         $query = $koneksi->prepare(
@@ -68,6 +75,10 @@ if ($method === 'GET') {
     }
 
     if (isset($_GET['id'])) {
+        if (!$data) kirimRespons(false, 'Pembayaran tidak ditemukan.', null, 404);
+        if (!cariezAdalahAdmin() && (int) ($data[0]['id_pengguna'] ?? 0) !== $idPenggunaSesi) {
+            kirimRespons(false, 'Pembayaran tidak ditemukan.', null, 404);
+        }
         kirimRespons(true, 'Detail pembayaran berhasil diambil.', $data[0] ?? null);
     }
     kirimRespons(true, 'Data pembayaran berhasil diambil.', $data);
@@ -75,34 +86,95 @@ if ($method === 'GET') {
 
 // POST — catat pembayaran baru
 if ($method === 'POST') {
-    $data = ambilInputJson();
+    cariezWajibLogin();
+    if (stripos($_SERVER['CONTENT_TYPE'] ?? '', 'multipart/form-data') !== 0) {
+        kirimRespons(false, 'Pembayaran harus menyertakan file bukti.', null, 400);
+    }
+    $idTransaksi = filter_var($_POST['id_transaksi'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $jumlahInput = $_POST['jumlah_pembayaran'] ?? null;
+    $metodeBayar = is_string($_POST['metode_pembayaran'] ?? null) ? trim($_POST['metode_pembayaran']) : '';
+    $file = $_FILES['file_bukti'] ?? null;
+    if (!$idTransaksi || !is_scalar($jumlahInput) || !is_numeric($jumlahInput) || $metodeBayar === '') {
+        kirimRespons(false, 'Transaksi, nominal, dan metode pembayaran wajib valid.', null, 400);
+    }
+    $jumlahCents = (int) round((float) $jumlahInput * 100);
+    if ($jumlahCents <= 0 || abs((float) $jumlahInput * 100 - $jumlahCents) > 0.00001) {
+        kirimRespons(false, 'Nominal pembayaran harus lebih besar dari nol dengan maksimal dua desimal.', null, 400);
+    }
+    if (!in_array($metodeBayar, ['Virtual Account', 'Transfer Bank', 'QRIS Instan'], true)) {
+        kirimRespons(false, 'Metode pembayaran tidak valid.', null, 400);
+    }
+    if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK ||
+        !isset($file['tmp_name'], $file['size']) || !is_uploaded_file($file['tmp_name']) ||
+        $file['size'] <= 0 || $file['size'] > 10 * 1024 * 1024) {
+        kirimRespons(false, 'Bukti pembayaran wajib dipilih dan maksimal 10 MB.', null, 400);
+    }
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+    if (!in_array($mime, ['application/pdf', 'image/jpeg', 'image/png'], true)) {
+        kirimRespons(false, 'Bukti harus berformat PDF, JPG, atau PNG.', null, 400);
+    }
+    $fileData = file_get_contents($file['tmp_name']);
+    if (!is_string($fileData) || strlen($fileData) !== $file['size']) kirimRespons(false, 'File bukti gagal dibaca.', null, 500);
 
-    $idTransaksi     = (int) ($data['id_transaksi'] ?? 0);
-    $jumlah          = $data['jumlah_pembayaran'] ?? 0;
-    $metodeBayar     = trim($data['metode_pembayaran'] ?? '');
-    $bukti           = trim($data['bukti_pembayaran'] ?? '');
-    $status          = trim($data['status'] ?? 'Menunggu');
+    if (!$koneksi->begin_transaction()) kirimRespons(false, 'Pembayaran gagal dimulai.', null, 500);
+    $orderQuery = $koneksi->prepare('SELECT id_pengguna, total_harga, status FROM transaksi WHERE id_transaksi = ? FOR UPDATE');
+    if (!$orderQuery) { $koneksi->rollback(); kirimRespons(false, 'Transaksi gagal diperiksa.', null, 500); }
+    $orderQuery->bind_param('i', $idTransaksi);
+    if (!$orderQuery->execute()) { $koneksi->rollback(); kirimRespons(false, 'Transaksi gagal diperiksa.', null, 500); }
+    $order = $orderQuery->get_result()->fetch_assoc();
+    if (!$order || (int) $order['id_pengguna'] !== cariezPenggunaLogin()) {
+        $koneksi->rollback(); kirimRespons(false, 'Transaksi tidak ditemukan.', null, 404);
+    }
+    if ($order['status'] === 'Dibatalkan') { $koneksi->rollback(); kirimRespons(false, 'Transaksi yang dibatalkan tidak dapat dibayar.', null, 409); }
 
-    if ($idTransaksi <= 0 || !is_numeric($jumlah) || $metodeBayar === '') {
-        kirimRespons(false, 'id_transaksi, jumlah_pembayaran, dan metode_pembayaran wajib diisi.', null, 400);
+    $sumQuery = $koneksi->prepare("SELECT COALESCE(SUM(jumlah_pembayaran), 0) AS jumlah FROM pembayaran WHERE id_transaksi = ? AND status IN ('Menunggu', 'Dikonfirmasi')");
+    if (!$sumQuery) { $koneksi->rollback(); kirimRespons(false, 'Riwayat pembayaran gagal diperiksa.', null, 500); }
+    $sumQuery->bind_param('i', $idTransaksi);
+    if (!$sumQuery->execute()) { $koneksi->rollback(); kirimRespons(false, 'Riwayat pembayaran gagal diperiksa.', null, 500); }
+    $dibayarCents = (int) round((float) $sumQuery->get_result()->fetch_assoc()['jumlah'] * 100);
+    $totalCents = (int) round((float) $order['total_harga'] * 100);
+    $sisaCents = max(0, $totalCents - $dibayarCents);
+    if ($jumlahCents > $sisaCents) {
+        $koneksi->rollback(); kirimRespons(false, 'Nominal melebihi sisa tagihan sebesar Rp ' . number_format($sisaCents / 100, 0, ',', '.'), null, 409);
+    }
+    $pendingQuery = $koneksi->prepare("SELECT id_pembayaran FROM pembayaran WHERE id_transaksi = ? AND status = 'Menunggu' LIMIT 1");
+    if (!$pendingQuery) { $koneksi->rollback(); kirimRespons(false, 'Status pembayaran gagal diperiksa.', null, 500); }
+    $pendingQuery->bind_param('i', $idTransaksi);
+    if (!$pendingQuery->execute()) { $koneksi->rollback(); kirimRespons(false, 'Status pembayaran gagal diperiksa.', null, 500); }
+    if ($pendingQuery->get_result()->fetch_assoc()) {
+        $koneksi->rollback(); kirimRespons(false, 'Pembayaran sebelumnya masih menunggu verifikasi.', null, 409);
     }
 
-    if ($jumlah < 0) kirimRespons(false, 'Jumlah pembayaran tidak valid.', null, 400);
+    $jumlah = $jumlahCents / 100;
+    $status = 'Menunggu';
+    $insert = $koneksi->prepare('INSERT INTO pembayaran (id_transaksi, jumlah_pembayaran, metode_pembayaran, bukti_pembayaran, status, tanggal_pembayaran) VALUES (?, ?, ?, NULL, ?, NOW())');
+    if (!$insert) { $koneksi->rollback(); kirimRespons(false, 'Record pembayaran gagal disiapkan.', null, 500); }
+    $insert->bind_param('idss', $idTransaksi, $jumlah, $metodeBayar, $status);
+    if (!$insert->execute()) { $koneksi->rollback(); kirimRespons(false, 'Record pembayaran gagal disimpan.', null, 500); }
+    $idPembayaran = $koneksi->insert_id;
 
-    $query = $koneksi->prepare(
-        'INSERT INTO pembayaran (id_transaksi, jumlah_pembayaran, metode_pembayaran, bukti_pembayaran, status, tanggal_pembayaran)
-         VALUES (?, ?, ?, ?, ?, NOW())'
-    );
-    if (!$query) kirimRespons(false, 'Query gagal disiapkan.', null, 500);
+    $proof = $koneksi->prepare('INSERT INTO bukti_pembayaran (id_pembayaran, nomor_bukti, file_bukti_data, file_bukti_mime, tanggal_terbit, keterangan) VALUES (?, NULL, ?, ?, NOW(), NULL)');
+    if (!$proof) { $koneksi->rollback(); kirimRespons(false, 'Penyimpanan file bukti gagal disiapkan. Pastikan migration_file_blobs.sql sudah diterapkan.', null, 500); }
+    $proof->bind_param('ibs', $idPembayaran, $fileData, $mime);
+    if (!$proof->send_long_data(1, $fileData) || !$proof->execute()) {
+        $koneksi->rollback(); kirimRespons(false, 'File bukti gagal disimpan; record pembayaran dibatalkan.', null, 500);
+    }
+    $idBukti = $koneksi->insert_id;
+    $urlBukti = 'lihat_berkas.php?jenis=bukti&id=' . $idBukti;
+    $link = $koneksi->prepare('UPDATE pembayaran SET bukti_pembayaran = ? WHERE id_pembayaran = ?');
+    if (!$link) { $koneksi->rollback(); kirimRespons(false, 'Tautan bukti gagal disiapkan.', null, 500); }
+    $link->bind_param('si', $urlBukti, $idPembayaran);
+    if (!$link->execute() || !$koneksi->commit()) { $koneksi->rollback(); kirimRespons(false, 'Pembayaran dan bukti gagal disimpan.', null, 500); }
 
-    $query->bind_param('idsss', $idTransaksi, $jumlah, $metodeBayar, $bukti, $status);
-    if (!$query->execute()) kirimRespons(false, 'Pembayaran gagal disimpan.', null, 500);
-
-    kirimRespons(true, 'Pembayaran berhasil dicatat.', ['id_pembayaran' => $koneksi->insert_id], 201);
+    kirimRespons(true, 'Pembayaran dan bukti berhasil dikirim untuk verifikasi.', [
+        'id_pembayaran' => $idPembayaran, 'status' => $status,
+        'jumlah_pembayaran' => $jumlah, 'sisa_tagihan' => ($sisaCents - $jumlahCents) / 100
+    ], 201);
 }
 
 // PUT — update status pembayaran
 if ($method === 'PUT') {
+    cariezWajibAdmin();
     $data = ambilInputJson();
     $id   = (int) ($data['id_pembayaran'] ?? 0);
     if ($id <= 0) kirimRespons(false, 'ID pembayaran wajib diisi.', null, 400);
@@ -115,12 +187,16 @@ if ($method === 'PUT') {
         kirimRespons(false, 'Status tidak valid.', null, 400);
     }
 
+    $cek = $koneksi->prepare('SELECT id_pembayaran FROM pembayaran WHERE id_pembayaran = ?');
+    if (!$cek) kirimRespons(false, 'Pembayaran gagal diperiksa.', null, 500);
+    $cek->bind_param('i', $id);
+    if (!$cek->execute()) kirimRespons(false, 'Pembayaran gagal diperiksa.', null, 500);
+    if (!$cek->get_result()->fetch_assoc()) kirimRespons(false, 'Pembayaran tidak ditemukan.', null, 404);
+
     $query = $koneksi->prepare('UPDATE pembayaran SET status = ? WHERE id_pembayaran = ?');
     if (!$query) kirimRespons(false, 'Query gagal disiapkan.', null, 500);
     $query->bind_param('si', $status, $id);
     if (!$query->execute()) kirimRespons(false, 'Status pembayaran gagal diperbarui.', null, 500);
-    if ($query->affected_rows === 0) kirimRespons(false, 'Pembayaran tidak ditemukan.', null, 404);
-
     kirimRespons(true, 'Status pembayaran berhasil diperbarui.');
 }
 

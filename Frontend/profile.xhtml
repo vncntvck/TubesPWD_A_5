@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id" class="auth-pending">
 
 <head>
     <title>Pengaturan Profil | CARIEZ</title>
@@ -11,6 +11,10 @@
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/ui-polish.css" />
     <link rel="stylesheet" href="css/profile.css" />
+    <style type="text/css">html.auth-pending body { visibility: hidden; } .profile-edit-form[hidden] { display: none; } .profile-message { min-height: 1.4em; } .profile-message.is-error { color: #b42318; } .profile-message.is-success { color: #16794b; }</style>
+    <script src="js/authGuard.js" defer="defer"></script>
+    <script src="js/main.js" defer="defer"></script>
+    <script src="js/profile.js" defer="defer"></script>
 </head>
 
 <body>
@@ -21,8 +25,8 @@
         <button class="menu-toggle" id="menuToggle" aria-label="Buka menu">&#9776;</button>
         <nav class="nav-menu" id="navMenu">
             <a href="catalog.xhtml">KOLEKSI MOBIL</a>
-            <a href="#">SIMULASI KREDIT</a>
-            <a href="#tentang">ABOUT US</a>
+            <a href="simulasiKredit.xhtml">SIMULASI KREDIT</a>
+            <a href="aboutUs.xhtml">ABOUT US</a>
         </nav>
         <div class="nav-actions">
             <form class="nav-search" id="navSearch" action="catalog.xhtml" method="get" role="search">
@@ -33,7 +37,7 @@
                 <label class="visually-hidden" for="navSearchInput">Cari mobil</label>
                 <input type="search" id="navSearchInput" name="q" placeholder="Cari mobil..." autocomplete="off" />
             </form>
-            <a href="login.xhtml" class="nav-action nav-login" aria-label="Login" title="Login">
+            <a href="profile.xhtml" class="nav-action nav-login" aria-label="Profil akun" title="Profil akun">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="8" r="4" />
                     <path d="M5 21a7 7 0 0 1 14 0" />
@@ -55,7 +59,7 @@
                         <a href="profile.xhtml" class="nav-link nav-link--active" aria-current="page">Profil</a>
                         <a href="riwayat_pembelian.xhtml" class="nav-link">Riwayat Pembelian</a>
                         <a href="kelola_keamanan.xhtml" class="nav-link">Keamanan &amp; Autentikasi</a>
-                        <a href="#keluar" class="nav-link nav-link--danger">Hapus / Keluar Akun</a>
+                        <a href="#keluar" class="nav-link nav-link--danger" id="userLogoutLink">Keluar Akun</a>
                     </nav>
                 </aside>
 
@@ -64,43 +68,34 @@
 
                     <section class="identity-card" aria-label="Ringkasan profil">
                         <div class="identity-user">
-                            <div class="avatar" aria-hidden="true">BS</div>
+                            <div class="avatar" id="profileAvatar" aria-hidden="true">…</div>
                             <div class="identity-copy">
                                 <div class="identity-name">
-                                    <strong>Budi Santoso</strong>
+                                    <strong id="profileDisplayName">Memuat profil…</strong>
                                 </div>
-                                <p>budi.santoso@email.com</p>
-                                <p>Jl. Metro Pondok Indah No. 12, Jakarta Selatan</p>
+                                <p id="profileDisplayEmail"></p>
+                                <p id="profileDisplayAddress"></p>
                             </div>
                         </div>
-                        <button class="edit-button" type="button" aria-label="Edit profil">Edit <span
+                        <button class="edit-button" id="editProfileButton" type="button" aria-expanded="false" aria-controls="profileForm" aria-label="Edit profil">Edit <span
                                 aria-hidden="true">&#9998;</span></button>
                     </section>
 
-                    <section class="details-card" id="informasi-pribadi" aria-labelledby="personal-heading">
-                        <div class="card-heading">
-                            <h3 id="personal-heading">Informasi Pribadi</h3>
-                            <button class="edit-button" type="button" aria-label="Edit informasi pribadi">Edit <span
-                                    aria-hidden="true">&#9998;</span></button>
-                        </div>
+                    <p class="profile-message" id="profileMessage" role="status" aria-live="polite"></p>
+                    <form class="details-card profile-edit-form" id="profileForm" action="../backend/api/profile.php" method="post" hidden="hidden">
+                        <h3>Ubah Informasi Profil</h3>
                         <div class="field-grid">
-                            <div class="field">
-                                <label for="first-name">Nama Depan</label>
-                                <input id="first-name" type="text" value="Budi" readonly="readonly" />
-                            </div>
-                            <div class="field">
-                                <label for="last-name">Nama Belakang</label>
-                                <input id="last-name" type="text" value="Santoso" readonly="readonly" />
-                            </div>
-                            <div class="field">
-                                <label for="email">Alamat Email</label>
-                                <input id="email" type="email" value="budi.santoso@email.com" readonly="readonly" />
-                            </div>
-                            <div class="field">
-                                <label for="phone">Nomor Telepon / WhatsApp</label>
-                                <input id="phone" type="tel" value="+62 812-8829-1092" readonly="readonly" />
-                            </div>
+                            <div class="field"><label for="profileName">Nama Lengkap</label><input id="profileName" name="nama_lengkap" type="text" required="required" maxlength="150" autocomplete="name" /></div>
+                            <div class="field"><label for="profileEmail">Alamat Email</label><input id="profileEmail" name="email" type="email" required="required" maxlength="254" autocomplete="email" /></div>
+                            <div class="field"><label for="profilePhone">Nomor Telepon / WhatsApp</label><input id="profilePhone" name="no_hp" type="tel" required="required" minlength="8" maxlength="20" pattern="[0-9+() .-]{8,20}" autocomplete="tel" /></div>
+                            <div class="field"><label for="profileAddress">Alamat</label><textarea id="profileAddress" name="alamat" rows="3" maxlength="2000" autocomplete="street-address"></textarea></div>
                         </div>
+                        <div class="profile-edit-actions"><button class="security-button" type="submit">Simpan Profil</button><button class="edit-button" id="cancelProfileEdit" type="button">Batal</button></div>
+                    </form>
+
+                    <section class="details-card" id="informasi-pribadi" aria-labelledby="personal-heading">
+                        <div class="card-heading"><h3 id="personal-heading">Informasi Pribadi</h3></div>
+                        <p>Perbarui nama, email, nomor telepon, dan alamat dari tombol Edit profil.</p>
                     </section>
 
                 </main>
@@ -121,16 +116,16 @@
                 </section>
                 <section class="site-footer__column" aria-label="Informasi janji temu">
                     <h2>Buat janji</h2>
-                    <a href="tel:018100000000">0181-0000-0000</a>
+                        <a href="tel:018100000000">0181-0000-0000</a>
                     <a href="mailto:hi@cariez.com">hi@cariez.com</a>
                 </section>
             </div>
             <div class="site-footer__bottom">
                 <p>&#169; <span id="tahun">2026</span> CARIEZ. All rights reserved.</p>
                 <nav class="site-footer__links" aria-label="Tautan footer">
-                    <a href="#">Kebijakan</a><span aria-hidden="true">|</span>
-                    <a href="#">Syarat</a><span aria-hidden="true">|</span>
-                    <a href="#">Showroom</a>
+                    <span class="footer-link-placeholder" aria-disabled="true">Kebijakan (Segera Hadir)</span><span aria-hidden="true">|</span>
+                    <span class="footer-link-placeholder" aria-disabled="true">Syarat (Segera Hadir)</span><span aria-hidden="true">|</span>
+                    <span class="footer-link-placeholder" aria-disabled="true">Showroom</span>
                 </nav>
             </div>
         </div>

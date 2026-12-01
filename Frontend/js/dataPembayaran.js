@@ -20,6 +20,23 @@ function initializeOrdererDataPage() {
         return;
     }
 
+    window.AuthGuard.fetch(apiBase + 'profile.php', { credentials: 'same-origin', cache: 'no-store' })
+        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (result) {
+            if (!result || !result.status || !result.data) return;
+            var defaults = {
+                fullName: result.data.nama_lengkap,
+                email: result.data.email,
+                whatsapp: result.data.no_hp,
+                streetAddress: result.data.alamat
+            };
+            Object.keys(defaults).forEach(function (id) {
+                var field = document.getElementById(id);
+                if (field && !field.value.trim() && defaults[id]) field.value = defaults[id];
+            });
+        })
+        .catch(function () {});
+
     saveButton.addEventListener('click', function () {
         /* 1. Validasi semua field wajib */
         for (var i = 0; i < requiredFields.length; i++) {
@@ -79,12 +96,6 @@ function initializeOrdererDataPage() {
         formStatus.style.color = '';
 
         var alamat = street + ', ' + district + ', ' + city + ', ' + province + ' ' + postal;
-        var dataKtp = new FormData();
-        dataKtp.append('nama_lengkap', fullName);
-        dataKtp.append('nomor_ktp', nik);
-        dataKtp.append('alamat', alamat);
-        dataKtp.append('bukti_ktp', ktpFile.files[0]);
-
         var payload = {
             id_pengguna:       idPengguna,
             id_mobil:          idMobil,
@@ -102,30 +113,22 @@ function initializeOrdererDataPage() {
             })
         };
 
-        var ktpBerhasilDiunggah = false;
-        fetch(apiBase + 'upload_ktp.php', {
+        var dataPesanan = new FormData();
+        dataPesanan.append('data', JSON.stringify(payload));
+        dataPesanan.append('nama_lengkap', fullName);
+        dataPesanan.append('nomor_ktp', nik);
+        dataPesanan.append('alamat', alamat);
+        dataPesanan.append('bukti_ktp', ktpFile.files[0]);
+
+        fetch(apiBase + 'transaksi.php', {
             method: 'POST',
             credentials: 'same-origin',
-            body: dataKtp
+            body: dataPesanan
         })
             .then(function (response) {
                 return response.json().then(function (res) {
                     if (!response.ok || !res.status) {
-                        throw new Error(res.pesan || 'KTP gagal diunggah.');
-                    }
-                    ktpBerhasilDiunggah = true;
-                    return fetch(apiBase + 'transaksi.php', {
-                        method: 'POST',
-                        credentials: 'same-origin',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
-                });
-            })
-            .then(function (response) {
-                return response.json().then(function (res) {
-                    if (!response.ok || !res.status) {
-                        throw new Error(res.pesan || 'Transaksi gagal disimpan.');
+                        throw new Error(res.pesan || 'Pesanan dan dokumen gagal disimpan.');
                     }
                     sessionStorage.setItem('id_transaksi', res.data.id_transaksi);
                     sessionStorage.setItem('id_mobil', String(idMobil));
@@ -141,9 +144,7 @@ function initializeOrdererDataPage() {
                 });
             })
             .catch(function (error) {
-                formStatus.textContent = ktpBerhasilDiunggah
-                    ? 'KTP sudah tersimpan, tetapi transaksi gagal: ' + error.message
-                    : error.message;
+                formStatus.textContent = error.message || 'Pesanan gagal disimpan.';
                 formStatus.style.color = '#ef4444';
                 saveButton.disabled = false;
             });

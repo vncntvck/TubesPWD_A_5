@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once __DIR__ . '/../config/auth.php';
+cariezMulaiSesi();
 header('Content-Type: application/json; charset=utf-8');
 require_once __DIR__ . '/../config/koneksi.php';
 
@@ -29,9 +30,28 @@ $isAdmin = ($_SESSION['role'] ?? '') === 'admin';
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
+    if (isset($_GET['id_transaksi']) && (!ctype_digit((string) $_GET['id_transaksi']) || (int) $_GET['id_transaksi'] <= 0)) {
+        responsCicilan(false, 'ID transaksi tidak valid.', null, 400);
+    }
     $idTransaksi = (int) ($_GET['id_transaksi'] ?? 0);
     if ($idTransaksi <= 0) {
-        responsCicilan(false, 'ID transaksi tidak valid.', null, 400);
+        $sql = 'SELECT c.id_cicilan, c.id_transaksi, c.tenor_bulan, c.uang_muka,
+                       c.total_cicilan, c.cicilan_per_bulan, c.status AS status_cicilan,
+                       a.id_angsuran, a.angsuran_ke, a.jatuh_tempo, a.jumlah,
+                       a.tanggal_bayar, a.status AS status_angsuran
+                FROM cicilan c
+                INNER JOIN transaksi t ON t.id_transaksi = c.id_transaksi
+                LEFT JOIN angsuran a ON a.id_cicilan = c.id_cicilan';
+        if (!$isAdmin) $sql .= ' WHERE t.id_pengguna = ?';
+        $sql .= ' ORDER BY c.id_transaksi DESC, a.angsuran_ke';
+        $query = $koneksi->prepare($sql);
+        if (!$query) responsCicilan(false, 'Jadwal cicilan gagal disiapkan.', null, 500);
+        if (!$isAdmin) $query->bind_param('i', $idPengguna);
+        if (!$query->execute()) responsCicilan(false, 'Jadwal cicilan gagal diambil.', null, 500);
+        $data = [];
+        $hasil = $query->get_result();
+        while ($baris = $hasil->fetch_assoc()) $data[] = $baris;
+        responsCicilan(true, 'Jadwal cicilan berhasil diambil.', $data);
     }
 
     $ownerQuery = $koneksi->prepare('SELECT id_pengguna FROM transaksi WHERE id_transaksi = ?');

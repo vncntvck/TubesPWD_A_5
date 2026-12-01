@@ -325,6 +325,9 @@
     font-size: 0.48rem;
     font-weight: 700;
 }
+.order-status--diproses { color: #14532d; background: #dcfce7; }
+.order-status--selesai { color: #1d4ed8; background: #dbeafe; }
+.order-status--dibatalkan { color: #991b1b; background: #fee2e2; }
 
 .order-panel__body {
     display: grid;

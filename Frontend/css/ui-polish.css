@@ -643,6 +643,11 @@ textarea,
     text-decoration: none;
 }
 
+.site-footer__links .footer-link-placeholder {
+    color: inherit;
+    opacity: .72;
+}
+
 .site-footer__links span {
     color: #87909a;
 }

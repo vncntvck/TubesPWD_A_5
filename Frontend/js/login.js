@@ -7,6 +7,13 @@ document.addEventListener('DOMContentLoaded', function () {
     var message = document.getElementById('formMessage');
     var submitButton = form.querySelector('button[type="submit"]');
     var loginEndpoint = new URL('../backend/api/login.php', window.location.href).href;
+    var authMessage = document.getElementById('authMessage');
+    if (authMessage) {
+        try {
+            authMessage.textContent = sessionStorage.getItem('cariez_auth_message') || '';
+            sessionStorage.removeItem('cariez_auth_message');
+        } catch (ignore) {}
+    }
 
     function showMessage(text, isError) {
         if (!message) return;
@@ -75,7 +82,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 sessionStorage.setItem('id_pengguna', result.id_pengguna);
                 sessionStorage.setItem('username', result.username || '');
             }
-            window.location.assign('index.xhtml');
+            var target = 'index.xhtml';
+            try {
+                var requestedTarget = sessionStorage.getItem('cariez_return_to') || '';
+                sessionStorage.removeItem('cariez_return_to');
+                if (requestedTarget.charAt(0) === '/' && requestedTarget.indexOf('//') !== 0 && !/login\.xhtml/i.test(requestedTarget)) {
+                    var targetUrl = new URL(requestedTarget, window.location.origin);
+                    if (targetUrl.origin === window.location.origin && targetUrl.pathname.toLowerCase().indexOf('/frontend/') !== -1) {
+                        target = targetUrl.pathname + targetUrl.search + targetUrl.hash;
+                    }
+                }
+            } catch (ignore) {}
+            window.location.assign(target);
         } catch (error) {
             console.error('Gagal mengirim login:', error);
             showMessage(error.message || 'Tidak dapat terhubung ke server.', true);

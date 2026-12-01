@@ -29,6 +29,11 @@ document.addEventListener('DOMContentLoaded', function () {
     form.addEventListener('submit', async function (event) {
         event.preventDefault();
 
+        if (!form.checkValidity()) {
+            form.reportValidity();
+            return;
+        }
+
         if (confirmation && password.value !== confirmation.value) {
             showMessage('Konfirmasi password tidak cocok.', true);
             confirmation.focus();

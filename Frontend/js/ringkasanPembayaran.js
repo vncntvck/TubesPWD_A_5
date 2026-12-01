@@ -66,9 +66,12 @@ function initializeOrderHistoryPage() {
 
         var nama = [vehicle.merek, vehicle.model, vehicle.varian].filter(Boolean).join(' ');
         var subtotal = Number(transaction.total_harga);
-        var hargaOtr = Number(vehicle.harga);
+        // total_harga is stored as a snapshot at order creation: OTR + fixed admin fee.
+        // Use it so later admin price edits do not rewrite an existing transaction summary.
+        var biayaAdmin = 2500000;
+        var hargaOtr = subtotal - biayaAdmin;
         var uangMuka = Number(transaction.uang_muka);
-        if (!Number.isFinite(subtotal) || !Number.isFinite(hargaOtr) || !Number.isFinite(uangMuka)) {
+        if (!Number.isFinite(subtotal) || hargaOtr < 0 || !Number.isFinite(uangMuka)) {
             throw new Error('Ringkasan biaya pesanan tidak valid.');
         }
 
@@ -78,15 +81,20 @@ function initializeOrderHistoryPage() {
         setText('orderCarPower', formatSpec(vehicle.tenaga, ' HP'));
         setText('orderCarTorque', formatSpec(vehicle.torsi, ' Nm'));
         setText('orderOtr', formatRupiah(hargaOtr));
-        setText('orderAdmin', formatRupiah(Math.max(0, subtotal - hargaOtr)));
+        setText('orderAdmin', formatRupiah(biayaAdmin));
         setText('orderSubtotal', formatRupiah(subtotal));
         setText('orderDownPayment', formatRupiah(uangMuka));
         setText('orderReference', 'PESANAN AKTIF · CRZ-' + String(idTransaksi).padStart(5, '0'));
         setText('orderSummaryName', nama || 'Mobil #' + idMobil);
         setText('lastUpdated', 'Status: ' + (transaction.status || 'Menunggu'));
 
-        var statusElement = document.querySelector('.order-status');
-        if (statusElement) statusElement.textContent = transaction.status || 'Menunggu';
+        var statusElement = document.getElementById('orderStatusBadge');
+        var status = transaction.status || 'Menunggu';
+        if (statusElement) {
+            statusElement.textContent = status;
+            statusElement.className = 'order-status order-status--' + status.toLowerCase().replace(/[^a-z]+/g, '-');
+        }
+        if (finishButton) finishButton.hidden = status !== 'Diproses';
 
         var methodElement = document.querySelector('.order-contact__box strong');
         if (methodElement && transaction.metode_pembayaran) {
@@ -95,7 +103,10 @@ function initializeOrderHistoryPage() {
 
         setImage(vehicle);
         var paymentLink = document.getElementById('orderPaymentLink');
-        if (paymentLink) paymentLink.href = 'pembayaran.xhtml?car=' + encodeURIComponent(idMobil);
+        var paymentUrl = 'pembayaran.xhtml?' + new URLSearchParams({ order: String(idTransaksi), car: String(idMobil) }).toString();
+        if (paymentLink) paymentLink.href = paymentUrl;
+        var paymentDocument = document.getElementById('orderPaymentDocument');
+        if (paymentDocument) paymentDocument.href = paymentUrl;
         document.querySelectorAll('[data-order-car-link="data"]').forEach(function (link) {
             link.href = 'data_pembayaran.xhtml?car=' + encodeURIComponent(idMobil);
         });
@@ -122,11 +133,33 @@ function initializeOrderHistoryPage() {
                             throw new Error('Unit pesanan tidak ditemukan.');
                         }
                         updateSummary(result.data, vehicleResult.data);
+                        muatStatusPembayaran(Number(result.data.total_harga));
                     });
             })
             .catch(function (error) {
                 if (lastUpdated) lastUpdated.textContent = error.message || 'Gagal memuat status pesanan.';
             });
+    }
+
+    function muatStatusPembayaran(total) {
+        var target = document.getElementById('paymentVerificationStatus');
+        if (!target) return;
+        var fetcher = window.AuthGuard && window.AuthGuard.fetch ? window.AuthGuard.fetch.bind(window.AuthGuard) : fetch;
+        fetcher(apiBase + 'pembayaran.php', { credentials: 'same-origin', cache: 'no-store' })
+            .then(function (response) {
+                return response.json().then(function (result) {
+                    if (!response.ok || !result.status || !Array.isArray(result.data)) throw new Error(result.pesan || 'Status pembayaran gagal dimuat.');
+                    var payments = result.data.filter(function (item) { return String(item.id_transaksi) === String(idTransaksi); });
+                    var confirmed = payments.filter(function (item) { return item.status === 'Dikonfirmasi'; })
+                        .reduce(function (sum, item) { return sum + Number(item.jumlah_pembayaran || 0); }, 0);
+                    var pending = payments.some(function (item) { return item.status === 'Menunggu'; });
+                    var remaining = Math.max(0, total - confirmed);
+                    target.textContent = pending
+                        ? 'Pembayaran menunggu verifikasi admin.'
+                        : (remaining <= 0 ? 'Pembayaran lunas dan terverifikasi.' : 'Pembayaran terverifikasi: ' + formatRupiah(confirmed) + ' · Sisa tagihan: ' + formatRupiah(remaining));
+                });
+            })
+            .catch(function (error) { target.textContent = error.message || 'Status verifikasi pembayaran belum tersedia.'; });
     }
 
     muatTransaksi();
@@ -137,6 +170,7 @@ function initializeOrderHistoryPage() {
 
     if (finishButton) {
         finishButton.addEventListener('click', function () {
+            finishButton.disabled = true;
             fetch(apiBase + 'transaksi.php', {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
@@ -158,7 +192,8 @@ function initializeOrderHistoryPage() {
                 })
                 .catch(function (error) {
                     if (orderMessage) orderMessage.textContent = error.message || 'Tidak dapat terhubung ke server.';
-                });
+                })
+                .finally(function () { finishButton.disabled = false; });
         });
     }
 }

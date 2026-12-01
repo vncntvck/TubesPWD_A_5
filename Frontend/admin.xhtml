@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
 "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id" class="auth-pending">
 
 <head>
     <title>Admin Dashboard | CARIEZ</title>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type="text/css">html.auth-pending body { visibility: hidden; }</style>
     <meta name="description" content="Panel Admin CARIEZ — kelola mobil, transaksi, pembayaran, dan riwayat servis." />
     <link rel="stylesheet" href="css/admin.css" />
     <link rel="stylesheet" href="css/ui-polish.css" />
@@ -86,6 +87,13 @@
                     <path d="M5.5 16a3.5 3.5 0 0 1 7 0M15 9h3.5M15 13h3.5M15 17h2"/>
                 </svg>
                 Verifikasi KTP
+            </button>
+
+            <button class="sidebar__link" data-page="inquiry">
+                <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 5h16v12H8l-4 4z"/><path d="M8 9h8M8 13h5"/>
+                </svg>
+                Inquiry &amp; Test Drive
             </button>
         </nav>
 
@@ -316,11 +324,12 @@
                                     <th>Kategori</th>
                                     <th>Harga</th>
                                     <th>KM</th>
+                                    <th>Status</th>
                                     <th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="mobilBody">
-                                <tr><td colspan="8" class="empty-state" style="padding:40px"><p>Memuat data...</p></td></tr>
+                                <tr><td colspan="9" class="empty-state" style="padding:40px"><p>Memuat data...</p></td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -363,10 +372,11 @@
                                     <th>Metode</th>
                                     <th>Status</th>
                                     <th>Tanggal</th>
+                                    <th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="transaksiBody">
-                                <tr><td colspan="7" class="empty-state" style="padding:40px"><p>Memuat data...</p></td></tr>
+                                <tr><td colspan="8" class="empty-state" style="padding:40px"><p>Memuat data...</p></td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -406,6 +416,7 @@
                                     <th>Jumlah</th>
                                     <th>Metode</th>
                                     <th>Status</th>
+                                    <th>Bukti / Verifikasi</th>
                                 </tr>
                             </thead>
                             <tbody id="pembayaranBody">
@@ -498,6 +509,24 @@
                 </div>
             </section>
 
+            <section class="page" id="page-inquiry">
+                <div class="section-header">
+                    <div class="section-header__info">
+                        <h2>Daftar Inquiry &amp; Test Drive</h2>
+                        <p>Permintaan konsultasi, brosur, dan jadwal test drive dari calon pembeli</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header"><h3>Pengajuan masuk</h3><button class="btn btn-secondary btn-sm" type="button" id="refreshInquiry">Perbarui</button></div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead><tr><th>ID</th><th>Jenis / Unit</th><th>Pemohon</th><th>Jadwal</th><th>Catatan</th><th>Status</th><th>Aksi</th></tr></thead>
+                            <tbody id="inquiryBody"><tr><td colspan="7" class="empty-state" style="padding:40px"><p>Memuat data...</p></td></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
         </main>
     </div>
 
@@ -547,9 +576,50 @@
         </div>
     </div>
 
+    <div class="modal-overlay" id="modalEditMobil" role="dialog" aria-modal="true" aria-labelledby="modalEditMobilTitle">
+        <div class="modal modal--edit-mobil">
+            <div class="modal__header">
+                <h2 class="modal__title" id="modalEditMobilTitle">Edit Unit Mobil</h2>
+                <button class="modal__close" id="closeEditMobil" type="button" aria-label="Tutup">×</button>
+            </div>
+            <form class="modal__body" id="formEditMobil">
+                <input type="hidden" id="editMobilId" name="id_mobil" />
+                <p class="edit-mobil-name" id="editMobilName"></p>
+                <div class="form-row">
+                    <div class="form-group"><label for="editHarga">Harga OTR (Rp)</label><input type="number" id="editHarga" name="harga" min="1" step="1000" required="required" /></div>
+                    <div class="form-group"><label for="editHargaKredit">Harga Kredit (Rp)</label><input type="number" id="editHargaKredit" name="harga_kredit" min="0" step="1000" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="editTahun">Tahun Produksi</label><input type="number" id="editTahun" name="tahun_produksi" min="1900" max="2100" /></div>
+                    <div class="form-group"><label for="editWarna">Warna</label><input type="text" id="editWarna" name="warna" maxlength="60" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="editTransmisi">Transmisi</label><input type="text" id="editTransmisi" name="jenis_transmisi" maxlength="60" /></div>
+                    <div class="form-group"><label for="editKilometer">Kilometer</label><input type="number" id="editKilometer" name="kilometer" min="0" step="1" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="editKondisi">Kondisi</label><input type="text" id="editKondisi" name="kondisi" maxlength="40" /></div>
+                    <div class="form-group"><label for="editKategori">Kategori</label><input type="text" id="editKategori" name="kategori" maxlength="80" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="editCc">Kapasitas Mesin (cc)</label><input type="number" id="editCc" name="kapasitas_cc" min="0" step="1" /></div>
+                    <div class="form-group"><label for="editTenaga">Tenaga (HP)</label><input type="number" id="editTenaga" name="tenaga_hp" min="0" step="0.1" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="editTorsi">Torsi (Nm)</label><input type="number" id="editTorsi" name="torsi_nm" min="0" step="0.1" /></div>
+                    <div class="form-group"><label for="editKursi">Kapasitas Kursi</label><input type="number" id="editKursi" name="kapasitas_kursi" min="0" step="1" /></div>
+                </div>
+                <div class="form-group"><label for="editStatusMobil">Status Unit</label><select id="editStatusMobil" name="status" required="required"><option value="Tersedia">Tersedia</option><option value="Dipesan">Dipesan</option><option value="Terjual">Terjual</option></select></div>
+                <p id="editMobilMessage" class="edit-mobil-message" role="status" aria-live="polite"></p>
+                <div class="modal__footer"><button class="btn btn-secondary" id="cancelEditMobil" type="button">Batal</button><button class="btn btn-primary" id="saveEditMobil" type="submit">Simpan Perubahan</button></div>
+            </form>
+        </div>
+    </div>
+
     <!-- ===== TOAST CONTAINER ===== -->
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
+    <script src="js/authGuard.js"></script>
     <script src="js/admin.js"></script>
 </body>
 </html>

@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id" class="auth-pending">
 
 <head>
     <title>Riwayat Pesanan | CARIEZ</title>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style type="text/css">html.auth-pending body { visibility: hidden; }</style>
+    <script src="js/authGuard.js" defer="defer"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" />
@@ -33,7 +35,7 @@
                 <label class="visually-hidden" for="navSearchInput">Cari mobil</label>
                 <input type="search" id="navSearchInput" name="q" placeholder="Cari mobil..." autocomplete="off" />
             </form>
-            <a href="login.xhtml" class="nav-action nav-login" aria-label="Login" title="Login">
+            <a href="profile.xhtml" class="nav-action nav-login" aria-label="Profil akun" title="Profil akun">
                 <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <circle cx="12" cy="8" r="4" />
                     <path d="M5 21a7 7 0 0 1 14 0" />
@@ -122,7 +124,7 @@
                                 <span id="orderReference">Memuat nomor pesanan...</span>
                                 <h3 id="orderSummaryName">Memuat unit...</h3>
                             </div>
-                            <span class="order-status">Menunggu verifikasi</span>
+                            <span class="order-status" id="orderStatusBadge" aria-live="polite">Memuat status…</span>
                         </div>
 
                         <div class="order-panel__body">
@@ -182,23 +184,24 @@
                             <span><i aria-hidden="true">◷</i> <span id="lastUpdated">Memuat status pesanan...</span></span>
                             <span><i aria-hidden="true">⌖</i> CARIEZ · Yogyakarta</span>
                         </div>
+                        <p id="paymentVerificationStatus" class="order-message" role="status" aria-live="polite">Memuat status verifikasi pembayaran…</p>
                     </div>
 
                     <div class="order-documents">
-                        <a class="order-document" href="data_pembayaran.xhtml" data-order-car-link="data">
+                        <a class="order-document" id="orderPaymentDocument" href="pembayaran.xhtml">
                             <span class="order-document__icon order-document__icon--green" aria-hidden="true">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="8" y1="13" x2="16" y2="13" /></svg>
                             </span>
-                            <span class="order-document__text"><strong>Invoice booking fee</strong><small>PDF · Lihat detail pesanan</small></span>
+                            <span class="order-document__text"><strong>Detail pembayaran</strong><small>Status verifikasi dan bukti pembayaran</small></span>
                             <span class="order-document__action" aria-hidden="true">›</span>
                         </a>
-                        <a class="order-document" href="data_pembayaran.xhtml" data-order-car-link="data">
+                        <div class="order-document" aria-disabled="true">
                             <span class="order-document__icon order-document__icon--orange" aria-hidden="true">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="8" y1="13" x2="16" y2="13" /></svg>
                             </span>
-                            <span class="order-document__text"><strong>Surat pemesanan</strong><small>PDF · Lihat detail pesanan</small></span>
-                            <span class="order-document__action" aria-hidden="true">›</span>
-                        </a>
+                            <span class="order-document__text"><strong>Dokumen SPK</strong><small>Segera Hadir · tabel SPK belum tersedia di skema database</small></span>
+                            <span class="order-document__action" aria-hidden="true">—</span>
+                        </div>
                     </div>
                     <p class="order-message" id="orderMessage" role="status" aria-live="polite"></p>
                 </section>
@@ -215,7 +218,8 @@
                     </div>
                     <div class="history-foot__actions">
                         <a href="data_pembayaran.xhtml" class="history-back" data-order-car-link="data">Kembali</a>
-                        <button id="finishOrder" class="history-finish" type="button">Selesaikan Proses
+                        <a href="riwayat_pembelian.xhtml" class="history-back">Riwayat Pembelian</a>
+                        <button id="finishOrder" class="history-finish" type="button" hidden="hidden">Selesaikan Proses
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18" /></svg>
                         </button>
                     </div>
@@ -244,9 +248,9 @@
             <div class="site-footer__bottom">
                 <p>&#169; <span id="tahun">2026</span> CARIEZ. All rights reserved.</p>
                 <nav class="site-footer__links" aria-label="Tautan footer">
-                    <a href="#">Kebijakan</a><span aria-hidden="true">|</span>
-                    <a href="#">Syarat</a><span aria-hidden="true">|</span>
-                    <a href="#">Showroom</a>
+                    <span class="footer-link-placeholder" aria-disabled="true">Kebijakan (Segera Hadir)</span><span aria-hidden="true">|</span>
+                    <span class="footer-link-placeholder" aria-disabled="true">Syarat (Segera Hadir)</span><span aria-hidden="true">|</span>
+                    <span class="footer-link-placeholder" aria-disabled="true">Showroom</span>
                 </nav>
             </div>
         </div>

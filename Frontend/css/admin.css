@@ -627,6 +627,11 @@ tbody td {
 }
 
 .modal-overlay.is-open .modal { transform: translateY(0); }
+.modal--edit-mobil { max-width: 760px; }
+.edit-mobil-name { margin: 0 0 14px; color: var(--text-secondary); font-weight: 700; }
+.edit-mobil-message { min-height: 1.3em; color: var(--text-secondary); }
+.transaction-status-actions { display: flex; align-items: center; gap: 6px; min-width: 190px; }
+.transaction-status-actions select { min-width: 105px; }
 
 .modal__header {
     display: flex;

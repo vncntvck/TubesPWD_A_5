@@ -22,7 +22,7 @@ $sql = "SELECT id_mobil, merek, model, varian, tahun_produksi, warna, jenis_tran
                deskripsi, kapasitas_cc AS kapasitas_mesin, tenaga_hp AS tenaga,
                torsi_nm AS torsi, kapasitas_kursi AS kapasitas_penumpang
         FROM mobil
-        WHERE id_mobil = ? AND status = 'Tersedia'";
+        WHERE id_mobil = ?";
 
 $stmt = $koneksi->prepare($sql);
 if (!$stmt) {
