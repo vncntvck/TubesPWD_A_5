@@ -394,14 +394,15 @@
 
         tbody.innerHTML = '<tr><td colspan="10"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></td></tr>';
 
-        fetch(API + 'mobil.php')
+        fetch(API + 'mobil.php', { credentials: 'same-origin' })
             .then(function (r) { return r.json(); })
             .then(function (res) {
+                if (!res.status || !Array.isArray(res.data)) throw new Error(res.pesan || 'Data mobil gagal dimuat.');
                 daftarMobil = res.data || [];
                 renderMobil(daftarMobil);
             })
-            .catch(function () {
-                tbody.innerHTML = '<tr><td colspan="10" class="empty-state"><p>Gagal memuat data mobil.</p></td></tr>';
+            .catch(function (error) {
+                tbody.innerHTML = '<tr><td colspan="10" class="empty-state"><p>' + escapeHtml(error.message || 'Gagal memuat data mobil.') + '</p></td></tr>';
             });
     }
 
@@ -444,8 +445,9 @@
                 '<td>' + (m.kilometer ? Number(m.kilometer).toLocaleString('id-ID') + ' km' : '—') + '</td>' +
                 '<td>' + statusBadge(m.status) + '</td>' +
                 '<td>' +
-                '<div style="display:flex;gap:6px">' +
+                '<div class="table-actions">' +
                 '<button class="btn btn-secondary btn-sm" type="button" data-edit-mobil="' + mobileId + '">Edit</button>' +
+                '<button class="btn btn-danger btn-sm" type="button" data-delete-mobil="' + mobileId + '">Hapus</button>' +
                 '</div>' +
                 '</td>' +
                 '</tr>'
@@ -474,8 +476,94 @@
     if (mobilFilterKategori) mobilFilterKategori.addEventListener('change', filterMobil);
     var mobilBody = el('mobilBody');
     if (mobilBody) mobilBody.addEventListener('click', function (event) {
-        var button = event.target.closest('[data-edit-mobil]');
-        if (button) editMobil(Number(button.getAttribute('data-edit-mobil')));
+        var editButton = event.target.closest('[data-edit-mobil]');
+        if (editButton) {
+            editMobil(Number(editButton.getAttribute('data-edit-mobil')));
+            return;
+        }
+        var deleteButton = event.target.closest('[data-delete-mobil]');
+        if (!deleteButton) return;
+        var id = Number(deleteButton.getAttribute('data-delete-mobil'));
+        if (!id || !window.confirm('Hapus mobil #' + id + '? Data yang sudah memiliki riwayat terkait mungkin tidak dapat dihapus.')) return;
+        deleteButton.disabled = true;
+        fetch(API + 'mobil.php?id_mobil=' + encodeURIComponent(id), {
+            method: 'DELETE', credentials: 'same-origin'
+        }).then(function (response) {
+            return response.json().then(function (result) {
+                if (!response.ok || !result.status || typeof result.pesan !== 'string' || Array.isArray(result.data)) {
+                    throw new Error(result.pesan || 'Endpoint hapus mobil belum tersedia di backend.');
+                }
+                showToast(result.pesan || 'Mobil berhasil dihapus.', 'success');
+                loadMobil();
+                loadDashboard();
+            });
+        }).catch(function (error) {
+            showToast(error.message || 'Koneksi gagal.', 'error');
+        }).finally(function () { deleteButton.disabled = false; });
+    });
+
+    var modalTambahMobil = el('modalTambahMobil');
+    var formTambahMobil = el('formTambahMobil');
+    var tambahMobilMessage = el('tambahMobilMessage');
+
+    function tutupModalTambahMobil() {
+        if (modalTambahMobil) modalTambahMobil.classList.remove('is-open');
+        if (formTambahMobil) formTambahMobil.reset();
+        if (tambahMobilMessage) tambahMobilMessage.textContent = '';
+    }
+
+    var btnTambahMobil = el('btnTambahMobil');
+    function bukaModalTambahMobil() {
+        if (modalTambahMobil) modalTambahMobil.classList.add('is-open');
+        if (formTambahMobil) formTambahMobil.elements.merek.focus();
+    }
+    if (btnTambahMobil) btnTambahMobil.addEventListener('click', bukaModalTambahMobil);
+    var btnTambahMobilDashboard = el('btnTambahMobilDashboard');
+    if (btnTambahMobilDashboard) btnTambahMobilDashboard.addEventListener('click', function () {
+        navigate('mobil');
+        bukaModalTambahMobil();
+    });
+    [el('btnTutupTambahMobil'), el('btnBatalTambahMobil')].forEach(function (button) {
+        if (button) button.addEventListener('click', tutupModalTambahMobil);
+    });
+    if (modalTambahMobil) modalTambahMobil.addEventListener('click', function (event) {
+        if (event.target === modalTambahMobil) tutupModalTambahMobil();
+    });
+    if (formTambahMobil) formTambahMobil.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (!formTambahMobil.reportValidity()) return;
+
+        var payload = {};
+        Array.prototype.forEach.call(formTambahMobil.elements, function (field) {
+            if (!field.name) return;
+            if (field.type === 'number') {
+                payload[field.name] = field.value === '' ? null : Number(field.value);
+            } else {
+                payload[field.name] = field.value.trim();
+            }
+        });
+
+        var button = el('btnSimpanTambahMobil');
+        if (button) button.disabled = true;
+        if (tambahMobilMessage) tambahMobilMessage.textContent = 'Menyimpan mobil...';
+        fetch(API + 'mobil.php', {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(function (response) {
+            return response.json().then(function (result) {
+                if (!response.ok || !result.status || !result.data || Array.isArray(result.data) || !result.data.id_mobil) {
+                    throw new Error(result.pesan || 'Endpoint tambah mobil belum tersedia di backend.');
+                }
+                showToast(result.pesan || 'Mobil berhasil ditambahkan.', 'success');
+                tutupModalTambahMobil();
+                loadMobil();
+                loadDashboard();
+            });
+        }).catch(function (error) {
+            if (tambahMobilMessage) tambahMobilMessage.textContent = error.message || 'Koneksi gagal.';
+            showToast(error.message || 'Koneksi gagal.', 'error');
+        }).finally(function () { if (button) button.disabled = false; });
     });
 
     /* ============================================================
@@ -524,7 +612,7 @@
                 '<td>' + safeText(t.metode_pembayaran) + '</td>' +
                 '<td>' + statusBadge(t.status) + '</td>' +
                 '<td>' + tanggal(t.tanggal_transaksi) + '</td>' +
-                '<td class="transaction-status-actions"><select aria-label="Status transaksi ' + transactionId + '" data-transaction-status="' + transactionId + '">' + options + '</select><button class="btn btn-secondary btn-sm" type="button" data-save-transaction="' + transactionId + '">Simpan</button></td>' +
+                '<td><div class="transaction-status-actions"><select aria-label="Status transaksi ' + transactionId + '" data-transaction-status="' + transactionId + '">' + options + '</select><button class="btn btn-secondary btn-sm" type="button" data-save-transaction="' + transactionId + '">Simpan</button><button class="btn btn-danger btn-sm" type="button" data-delete-transaction="' + transactionId + '">Hapus</button></div></td>' +
                 '</tr>'
             );
         });
@@ -549,6 +637,26 @@
     if (transaksiFilterStatus) transaksiFilterStatus.addEventListener('change', filterTransaksi);
     var transaksiBody = el('transaksiBody');
     if (transaksiBody) transaksiBody.addEventListener('click', function (event) {
+        var deleteButton = event.target.closest('[data-delete-transaction]');
+        if (deleteButton) {
+            var deleteId = Number(deleteButton.getAttribute('data-delete-transaction'));
+            if (!deleteId || !window.confirm('Hapus transaksi #' + deleteId + '?')) return;
+            deleteButton.disabled = true;
+            fetch(API + 'transaksi.php?id=' + encodeURIComponent(deleteId), {
+                method: 'DELETE', credentials: 'same-origin'
+            }).then(function (response) {
+                return response.json().then(function (result) {
+                    if (!response.ok || !result.status) throw new Error(result.pesan || 'Transaksi gagal dihapus.');
+                    showToast(result.pesan || 'Transaksi berhasil dihapus.', 'success');
+                    loadTransaksi();
+                    loadMobil();
+                    loadDashboard();
+                });
+            }).catch(function (error) { showToast(error.message || 'Koneksi gagal.', 'error'); })
+              .finally(function () { deleteButton.disabled = false; });
+            return;
+        }
+
         var button = event.target.closest('[data-save-transaction]');
         if (!button) return;
         var id = Number(button.getAttribute('data-save-transaction'));
@@ -898,16 +1006,17 @@
     function loadRiwayat() {
         var tbody = el('riwayatBody');
         if (!tbody) return;
-        tbody.innerHTML = '<tr><td colspan="6"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></td></tr>';
 
-        fetch(API + 'riwayat_servis.php')
+        fetch(API + 'riwayat_servis.php', { credentials: 'same-origin' })
             .then(function (r) { return r.json(); })
             .then(function (res) {
+                if (!res.status || !Array.isArray(res.data)) throw new Error(res.pesan || 'Riwayat servis gagal dimuat.');
                 daftarRiwayat = res.data || [];
                 renderRiwayat(daftarRiwayat);
             })
-            .catch(function () {
-                tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><p>Gagal memuat riwayat servis.</p></div></td></tr>';
+            .catch(function (error) {
+                tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><p>' + escapeHtml(error.message || 'Gagal memuat riwayat servis.') + '</p></div></td></tr>';
             });
     }
 
@@ -917,7 +1026,7 @@
         tbody.innerHTML = '';
 
         if (data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><p>Tidak ada riwayat servis.</p></div></td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><p>Tidak ada riwayat servis.</p></div></td></tr>';
             return;
         }
 
@@ -930,11 +1039,113 @@
                 '<td>' + safeText(r.deskripsi_servis) + '</td>' +
                 '<td>' + rupiah(r.biaya_servis) + '</td>' +
                 '<td>' + safeText(r.nama_bengkel) + '</td>' +
+                '<td><div class="table-actions"><button class="btn btn-secondary btn-sm" type="button" data-edit-riwayat="' + Number(r.id_riwayat_servis) + '">Edit</button><button class="btn btn-danger btn-sm" type="button" data-delete-riwayat="' + Number(r.id_riwayat_servis) + '">Hapus</button></div></td>' +
                 '</tr>'
             );
         });
-                terapkanPencarianGlobal();
+        terapkanPencarianGlobal();
     }
+
+    var modalEditRiwayat = el('modalEditRiwayat');
+    var formEditRiwayat = el('formEditRiwayat');
+    var editRiwayatMessage = el('editRiwayatMessage');
+
+    function tutupEditRiwayat() {
+        if (modalEditRiwayat) modalEditRiwayat.classList.remove('is-open');
+        if (formEditRiwayat) formEditRiwayat.reset();
+        if (editRiwayatMessage) editRiwayatMessage.textContent = '';
+    }
+
+    function editRiwayat(id) {
+        if (!id || !formEditRiwayat || !modalEditRiwayat) return;
+        if (editRiwayatMessage) editRiwayatMessage.textContent = 'Memuat data servis...';
+        modalEditRiwayat.classList.add('is-open');
+        fetch(API + 'riwayat_servis.php?id=' + encodeURIComponent(id), {
+            credentials: 'same-origin', cache: 'no-store'
+        }).then(function (response) {
+            return response.json().then(function (result) {
+                if (!response.ok || !result.status || !Array.isArray(result.data) || !result.data[0]) {
+                    throw new Error(result.pesan || 'Data riwayat servis tidak ditemukan.');
+                }
+                return result.data[0];
+            });
+        }).then(function (record) {
+            formEditRiwayat.elements.id_riwayat_servis.value = record.id_riwayat_servis;
+            formEditRiwayat.elements.tanggal_servis.value = String(record.tanggal_servis || '').slice(0, 10);
+            formEditRiwayat.elements.deskripsi_servis.value = record.deskripsi_servis || '';
+            formEditRiwayat.elements.biaya_servis.value = record.biaya_servis === null ? 0 : record.biaya_servis;
+            formEditRiwayat.elements.nama_bengkel.value = record.nama_bengkel || '';
+            var mobil = el('editRiwayatMobil');
+            if (mobil) mobil.textContent = 'Riwayat #' + record.id_riwayat_servis + ' · Mobil #' + record.id_mobil;
+            if (editRiwayatMessage) editRiwayatMessage.textContent = '';
+            formEditRiwayat.elements.tanggal_servis.focus();
+        }).catch(function (error) {
+            if (editRiwayatMessage) editRiwayatMessage.textContent = error.message || 'Gagal memuat data servis.';
+            showToast(error.message || 'Gagal memuat data servis.', 'error');
+        });
+    }
+
+    [el('btnTutupEditRiwayat'), el('btnBatalEditRiwayat')].forEach(function (button) {
+        if (button) button.addEventListener('click', tutupEditRiwayat);
+    });
+    if (modalEditRiwayat) modalEditRiwayat.addEventListener('click', function (event) {
+        if (event.target === modalEditRiwayat) tutupEditRiwayat();
+    });
+
+    if (formEditRiwayat) formEditRiwayat.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (!formEditRiwayat.reportValidity()) return;
+        var payload = {
+            id_riwayat_servis: Number(formEditRiwayat.elements.id_riwayat_servis.value),
+            tanggal_servis: formEditRiwayat.elements.tanggal_servis.value,
+            deskripsi_servis: formEditRiwayat.elements.deskripsi_servis.value.trim(),
+            biaya_servis: Number(formEditRiwayat.elements.biaya_servis.value),
+            nama_bengkel: formEditRiwayat.elements.nama_bengkel.value.trim()
+        };
+        var button = el('btnSimpanEditRiwayat');
+        if (button) button.disabled = true;
+        if (editRiwayatMessage) editRiwayatMessage.textContent = 'Menyimpan perubahan...';
+        fetch(API + 'riwayat_servis.php', {
+            method: 'PUT', credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(function (response) {
+            return response.json().then(function (result) {
+                if (!response.ok || !result.status) throw new Error(result.pesan || 'Riwayat servis gagal diperbarui.');
+                showToast(result.pesan || 'Riwayat servis berhasil diperbarui.', 'success');
+                tutupEditRiwayat();
+                loadRiwayat();
+            });
+        }).catch(function (error) {
+            if (editRiwayatMessage) editRiwayatMessage.textContent = error.message || 'Koneksi gagal.';
+            showToast(error.message || 'Koneksi gagal.', 'error');
+        }).finally(function () { if (button) button.disabled = false; });
+    });
+
+    var riwayatBody = el('riwayatBody');
+    if (riwayatBody) riwayatBody.addEventListener('click', function (event) {
+        var editButton = event.target.closest('[data-edit-riwayat]');
+        if (editButton) {
+            editRiwayat(Number(editButton.getAttribute('data-edit-riwayat')));
+            return;
+        }
+        var deleteButton = event.target.closest('[data-delete-riwayat]');
+        if (!deleteButton) return;
+        var id = Number(deleteButton.getAttribute('data-delete-riwayat'));
+        if (!id || !window.confirm('Hapus riwayat servis #' + id + '?')) return;
+        deleteButton.disabled = true;
+        fetch(API + 'riwayat_servis.php?id_riwayat_servis=' + encodeURIComponent(id), {
+            method: 'DELETE', credentials: 'same-origin'
+        }).then(function (response) {
+            return response.json().then(function (result) {
+                if (!response.ok || !result.status) throw new Error(result.pesan || 'Riwayat servis gagal dihapus.');
+                showToast(result.pesan || 'Riwayat servis berhasil dihapus.', 'success');
+                loadRiwayat();
+            });
+        }).catch(function (error) {
+            showToast(error.message || 'Koneksi gagal.', 'error');
+        }).finally(function () { deleteButton.disabled = false; });
+    });
 
     /* ============================================================
        TAMBAH RIWAYAT SERVIS — Modal
@@ -976,20 +1187,19 @@
 
             fetch(API + 'riwayat_servis.php', {
                 method: 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-                .then(function (r) { return r.json(); })
-                .then(function (res) {
-                    if (res.status) {
-                        showToast('Riwayat servis berhasil ditambahkan.', 'success');
+                .then(function (response) {
+                    return response.json().then(function (res) {
+                        if (!response.ok || !res.status) throw new Error(res.pesan || 'Gagal menambahkan riwayat servis.');
+                        showToast(res.pesan || 'Riwayat servis berhasil ditambahkan.', 'success');
                         tutupModalRiwayat();
                         loadRiwayat();
-                    } else {
-                        showToast(res.pesan || 'Gagal menambahkan riwayat servis.', 'error');
-                    }
+                    });
                 })
-                .catch(function () { showToast('Koneksi gagal.', 'error'); });
+                .catch(function (error) { showToast(error.message || 'Koneksi gagal.', 'error'); });
         });
     }
 

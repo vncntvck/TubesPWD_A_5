@@ -180,7 +180,7 @@
                                 </svg>
                                 Unduh Laporan
                             </button>
-                            <button class="dashboard-action dashboard-action--primary" type="button" data-page="mobil">
+                            <button class="dashboard-action dashboard-action--primary" type="button" id="btnTambahMobilDashboard">
                                 <span aria-hidden="true">+</span>
                                 Tambah Unit
                             </button>
@@ -301,6 +301,10 @@
                         <h2>Kelola Mobil</h2>
                         <p>Daftar unit mobil yang tersedia di CARIEZ</p>
                     </div>
+                    <button class="btn btn-primary" id="btnTambahMobil" type="button">
+                        <span aria-hidden="true">+</span>
+                        Tambah Mobil
+                    </button>
                 </div>
 
                 <div class="card">
@@ -427,7 +431,7 @@
                                 </tr>
                             </thead>
                             <tbody id="pembayaranBody">
-                                <tr><td colspan="6" class="empty-state" style="padding:40px"><p>Memuat data...</p></td></tr>
+                                <tr><td colspan="7" class="empty-state" style="padding:40px"><p>Memuat data...</p></td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -443,7 +447,7 @@
                         <h2>Riwayat Servis</h2>
                         <p>Catatan servis dan perawatan kendaraan</p>
                     </div>
-                    <button class="btn btn-primary" id="btnTambahRiwayat">
+                    <button class="btn btn-primary" id="btnTambahRiwayat" type="button">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
                         </svg>
@@ -465,10 +469,11 @@
                                     <th>Deskripsi</th>
                                     <th>Biaya</th>
                                     <th>Bengkel</th>
+                                    <th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="riwayatBody">
-                                <tr><td colspan="6" class="empty-state" style="padding:40px"><p>Memuat data...</p></td></tr>
+                                <tr><td colspan="7" class="empty-state" style="padding:40px"><p>Memuat data...</p></td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -562,7 +567,7 @@
         <div class="modal">
             <div class="modal__header">
                 <h2 class="modal__title" id="modalRiwayatTitle">Tambah Riwayat Servis</h2>
-                <button class="modal__close" id="btnTutupModalRiwayat" aria-label="Tutup">
+                <button class="modal__close" id="btnTutupModalRiwayat" type="button" aria-label="Tutup">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                     </svg>
@@ -598,6 +603,95 @@
                 <button class="btn btn-secondary" id="btnBatalRiwayat" type="button">Batal</button>
                 <button class="btn btn-primary" type="submit" form="formTambahRiwayat">Simpan</button>
             </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalEditRiwayat" role="dialog" aria-modal="true" aria-labelledby="modalEditRiwayatTitle">
+        <div class="modal">
+            <div class="modal__header">
+                <h2 class="modal__title" id="modalEditRiwayatTitle">Edit Riwayat Servis</h2>
+                <button class="modal__close" id="btnTutupEditRiwayat" type="button" aria-label="Tutup">×</button>
+            </div>
+            <form class="modal__body" id="formEditRiwayat">
+                <input type="hidden" name="id_riwayat_servis" />
+                <p class="edit-mobil-name" id="editRiwayatMobil"></p>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editRwTanggal">Tanggal Servis</label>
+                        <input type="date" id="editRwTanggal" name="tanggal_servis" required="required" />
+                    </div>
+                    <div class="form-group">
+                        <label for="editRwBiaya">Biaya Servis (Rp)</label>
+                        <input type="number" id="editRwBiaya" name="biaya_servis" min="0" step="1000" required="required" />
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="editRwDeskripsi">Deskripsi Servis</label>
+                    <textarea id="editRwDeskripsi" name="deskripsi_servis" rows="3" required="required"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="editRwBengkel">Nama Bengkel</label>
+                    <input type="text" id="editRwBengkel" name="nama_bengkel" />
+                </div>
+                <p id="editRiwayatMessage" class="edit-mobil-message" role="status" aria-live="polite"></p>
+                <div class="modal__footer">
+                    <button class="btn btn-secondary" id="btnBatalEditRiwayat" type="button">Batal</button>
+                    <button class="btn btn-primary" id="btnSimpanEditRiwayat" type="submit">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalTambahMobil" role="dialog" aria-modal="true" aria-labelledby="modalTambahMobilTitle">
+        <div class="modal modal--edit-mobil">
+            <div class="modal__header">
+                <h2 class="modal__title" id="modalTambahMobilTitle">Tambah Mobil</h2>
+                <button class="modal__close" id="btnTutupTambahMobil" type="button" aria-label="Tutup">×</button>
+            </div>
+            <form class="modal__body" id="formTambahMobil">
+                <div class="form-row">
+                    <div class="form-group"><label for="newMobilMerek">Merek</label><input id="newMobilMerek" name="merek" type="text" maxlength="100" required="required" /></div>
+                    <div class="form-group"><label for="newMobilModel">Model</label><input id="newMobilModel" name="model" type="text" maxlength="100" required="required" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="newMobilVarian">Varian</label><input id="newMobilVarian" name="varian" type="text" maxlength="100" /></div>
+                    <div class="form-group"><label for="newMobilTahun">Tahun Produksi</label><input id="newMobilTahun" name="tahun_produksi" type="number" min="1900" max="2100" step="1" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="newMobilHarga">Harga OTR (Rp)</label><input id="newMobilHarga" name="harga" type="number" min="1" step="1000" required="required" /></div>
+                    <div class="form-group"><label for="newMobilHargaKredit">Harga Kredit (Rp)</label><input id="newMobilHargaKredit" name="harga_kredit" type="number" min="0" step="1000" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="newMobilWarna">Warna</label><input id="newMobilWarna" name="warna" type="text" maxlength="60" /></div>
+                    <div class="form-group"><label for="newMobilTransmisi">Transmisi</label><input id="newMobilTransmisi" name="jenis_transmisi" type="text" maxlength="60" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="newMobilKondisi">Kondisi</label><input id="newMobilKondisi" name="kondisi" type="text" maxlength="40" placeholder="Baru / Bekas" /></div>
+                    <div class="form-group"><label for="newMobilKategori">Kategori</label><input id="newMobilKategori" name="kategori" type="text" maxlength="80" required="required" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="newMobilKilometer">Kilometer</label><input id="newMobilKilometer" name="kilometer" type="number" min="0" step="1" /></div>
+                    <div class="form-group"><label for="newMobilFoto">Foto (path/URL)</label><input id="newMobilFoto" name="foto_utama" type="text" maxlength="500" placeholder="Img/nama-file.jpg" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="newMobilCc">Kapasitas Mesin (cc)</label><input id="newMobilCc" name="kapasitas_cc" type="number" min="0" step="1" /></div>
+                    <div class="form-group"><label for="newMobilKursi">Kapasitas Kursi</label><input id="newMobilKursi" name="kapasitas_kursi" type="number" min="0" step="1" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="newMobilTenaga">Tenaga (HP)</label><input id="newMobilTenaga" name="tenaga_hp" type="number" min="0" step="0.1" /></div>
+                    <div class="form-group"><label for="newMobilTorsi">Torsi (Nm)</label><input id="newMobilTorsi" name="torsi_nm" type="number" min="0" step="0.1" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="newMobilPlat">Nomor Plat</label><input id="newMobilPlat" name="plat" type="text" maxlength="30" /></div>
+                    <div class="form-group"><label for="newMobilPajak">Pajak Hingga</label><input id="newMobilPajak" name="pajak_hingga" type="date" /></div>
+                </div>
+                <div class="form-group"><label for="newMobilDeskripsi">Deskripsi</label><textarea id="newMobilDeskripsi" name="deskripsi" rows="3"></textarea></div>
+                <p id="tambahMobilMessage" class="edit-mobil-message" role="status" aria-live="polite"></p>
+                <div class="modal__footer">
+                    <button class="btn btn-secondary" id="btnBatalTambahMobil" type="button">Batal</button>
+                    <button class="btn btn-primary" id="btnSimpanTambahMobil" type="submit">Simpan Mobil</button>
+                </div>
+            </form>
         </div>
     </div>
 
