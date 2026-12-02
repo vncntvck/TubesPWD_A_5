@@ -21,9 +21,14 @@ function initializeOrdererDataPage() {
     }
 
     window.AuthGuard.fetch(apiBase + 'profile.php', { credentials: 'same-origin', cache: 'no-store' })
-        .then(function (response) { return response.ok ? response.json() : null; })
+        .then(function (response) {
+            if (!response.ok) throw new Error('Profil gagal dimuat otomatis.');
+            return response.json();
+        })
         .then(function (result) {
-            if (!result || !result.status || !result.data) return;
+            if (!result || !result.status || !result.data) {
+                throw new Error(result && result.pesan ? result.pesan : 'Profil gagal dimuat otomatis.');
+            }
             var defaults = {
                 fullName: result.data.nama_lengkap,
                 email: result.data.email,
@@ -35,7 +40,10 @@ function initializeOrdererDataPage() {
                 if (field && !field.value.trim() && defaults[id]) field.value = defaults[id];
             });
         })
-        .catch(function () {});
+        .catch(function () {
+            formStatus.textContent = 'Profil tidak dapat dimuat otomatis. Silakan lengkapi data secara manual.';
+            formStatus.style.color = '#8b4b12';
+        });
 
     saveButton.addEventListener('click', function () {
         /* 1. Validasi semua field wajib */
@@ -74,16 +82,9 @@ function initializeOrdererDataPage() {
         }
 
         var idMobil     = carId;
-        var idPengguna  = parseInt(sessionStorage.getItem('id_pengguna') || '0', 10);
         var metodeBayar = sessionStorage.getItem('metode_pembayaran') || 'Virtual Account';
         var totalHarga  = orderUnit.totalHarga;
         var uangMuka    = orderUnit.uangMuka;
-
-        if (idPengguna <= 0) {
-            formStatus.textContent = 'Silakan masuk ke akun sebelum mengirim data dan KTP.';
-            formStatus.style.color = '#ef4444';
-            return;
-        }
 
         if (idMobil <= 0 || !ktpFile || !ktpFile.files || !ktpFile.files[0]) {
             formStatus.textContent = 'Data kendaraan atau file KTP belum tersedia.';
@@ -97,7 +98,6 @@ function initializeOrdererDataPage() {
 
         var alamat = street + ', ' + district + ', ' + city + ', ' + province + ' ' + postal;
         var payload = {
-            id_pengguna:       idPengguna,
             id_mobil:          idMobil,
             nama_mobil:        [unit.merek, unit.model, unit.varian].filter(Boolean).join(' '),
             harga_unit:        Number(unit.harga),

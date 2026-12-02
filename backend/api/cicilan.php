@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../config/auth.php';
 cariezMulaiSesi();
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
 require_once __DIR__ . '/../config/koneksi.php';
 
 function responsCicilan($status, $pesan, $data = null, $kodeHttp = 200)
@@ -21,12 +23,13 @@ function inputCicilan()
     return is_array($input) ? $input : [];
 }
 
-$idPengguna = (int) ($_SESSION['id_pengguna'] ?? 0);
+$idPengguna = cariezPenggunaLogin();
 if ($idPengguna <= 0) {
     responsCicilan(false, 'Silakan login terlebih dahulu.', null, 401);
 }
 
-$isAdmin = ($_SESSION['role'] ?? '') === 'admin';
+$isAdmin = cariezAdalahAdmin();
+$mine = ($_GET['me'] ?? '') === '1';
 $method = $_SERVER['REQUEST_METHOD'];
 
 if ($method === 'GET') {
@@ -42,11 +45,11 @@ if ($method === 'GET') {
                 FROM cicilan c
                 INNER JOIN transaksi t ON t.id_transaksi = c.id_transaksi
                 LEFT JOIN angsuran a ON a.id_cicilan = c.id_cicilan';
-        if (!$isAdmin) $sql .= ' WHERE t.id_pengguna = ?';
+        if (!$isAdmin || $mine) $sql .= ' WHERE t.id_pengguna = ?';
         $sql .= ' ORDER BY c.id_transaksi DESC, a.angsuran_ke';
         $query = $koneksi->prepare($sql);
         if (!$query) responsCicilan(false, 'Jadwal cicilan gagal disiapkan.', null, 500);
-        if (!$isAdmin) $query->bind_param('i', $idPengguna);
+        if (!$isAdmin || $mine) $query->bind_param('i', $idPengguna);
         if (!$query->execute()) responsCicilan(false, 'Jadwal cicilan gagal diambil.', null, 500);
         $data = [];
         $hasil = $query->get_result();

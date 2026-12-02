@@ -87,7 +87,7 @@
 
 .data-main .car__type {
     display: block;
-    font-size: 0.55rem;
+    font-size: 0.75rem;
     letter-spacing: 0.12em;
 }
 
@@ -99,7 +99,7 @@
 .data-main .car__stats span {
     display: block;
     margin-top: 0.2rem;
-    font-size: 0.48rem;
+    font-size: 0.68rem;
 }
 
 .data-main .cost__head h2 {
@@ -115,7 +115,7 @@
 }
 
 .data-main .cost__fee-label {
-    font-size: 0.48rem;
+    font-size: 0.72rem;
 }
 
 .data-main .cost__fee-amount {
@@ -131,7 +131,7 @@
     align-items: center;
     margin-top: 0.7rem;
     padding: 0.75rem 0.85rem;
-    font-size: 0.58rem;
+    font-size: 0.8rem;
 }
 
 .data-card {
@@ -154,7 +154,7 @@
 
 .data-card__intro {
     max-width: 40rem;
-    font-size: 0.68rem;
+    font-size: 0.88rem;
     color: var(--muted);
 }
 
@@ -167,7 +167,7 @@
     color: var(--green);
     background: #e8f8f2;
     border-radius: 999px;
-    font-size: 0.55rem;
+    font-size: 0.75rem;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -202,7 +202,7 @@
     color: var(--violet);
     background: #f0edff;
     border-radius: 50%;
-    font-size: 0.55rem;
+    font-size: 0.78rem;
     font-weight: 700;
 }
 
@@ -214,7 +214,7 @@
 .form-section__head p {
     margin-top: 0.1rem;
     color: var(--muted);
-    font-size: 0.55rem;
+    font-size: 0.75rem;
 }
 
 .form-grid {
@@ -235,7 +235,7 @@
     display: block;
     margin-bottom: 0.3rem;
     color: #45454d;
-    font-size: 0.57rem;
+    font-size: 0.82rem;
     font-weight: 600;
 }
 
@@ -251,7 +251,7 @@
     border: 1px solid #e7e7eb;
     border-radius: 4px;
     font: inherit;
-    font-size: 0.62rem;
+    font-size: 0.9rem;
 }
 
 .form-field textarea {
@@ -280,7 +280,7 @@
     color: #615a83;
     background: #f1effb;
     border-radius: 5px;
-    font-size: 0.58rem;
+    font-size: 0.8rem;
     line-height: 1.5;
 }
 
@@ -313,7 +313,7 @@
     color: var(--green);
     background: #e8f8f2;
     border-radius: 50%;
-    font-size: 0.7rem;
+    font-size: 0.78rem;
     font-weight: 800;
 }
 
@@ -323,13 +323,13 @@
 }
 
 .data-protection strong {
-    font-size: 0.62rem;
+    font-size: 0.82rem;
 }
 
 .data-protection div > span {
     margin-top: 0.1rem;
     color: var(--muted);
-    font-size: 0.53rem;
+    font-size: 0.72rem;
 }
 
 .data-actions__buttons {
@@ -348,7 +348,7 @@
     border: 0;
     border-radius: 4px;
     font: inherit;
-    font-size: 0.62rem;
+    font-size: 0.86rem;
     font-weight: 700;
     white-space: nowrap;
 }
@@ -383,7 +383,7 @@
     flex-basis: 100%;
     margin-top: 0.25rem;
     color: #8b4b12;
-    font-size: 0.58rem;
+    font-size: 0.8rem;
 }
 
 .form-status:empty {
@@ -448,7 +448,7 @@
 
     .data-pagehead .step {
         gap: 0.35rem;
-        font-size: 0.52rem;
+        font-size: 0.65rem;
     }
 
     .data-pagehead .step b {

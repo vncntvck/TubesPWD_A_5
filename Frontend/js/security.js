@@ -2,11 +2,32 @@
     'use strict';
     var form = document.getElementById('passwordForm');
     var message = document.getElementById('passwordMessage');
-    var api = new URL('../backend/api/profile.php', window.location.href).href;
     if (!form) return;
+    var submitButton = form.querySelector('[type="submit"]');
+    var profileReady = false;
+
+    function fillProfile(profile) {
+        if (!profile) return;
+        ['nama_lengkap', 'email', 'no_hp', 'alamat'].forEach(function (key) {
+            if (form.elements[key]) form.elements[key].value = profile[key] || '';
+        });
+        profileReady = true;
+        if (submitButton) submitButton.disabled = false;
+        if (message && message.classList.contains('is-load-error')) {
+            message.textContent = '';
+            message.className = 'security-status';
+        }
+    }
+
+    if (submitButton) submitButton.disabled = true;
     form.addEventListener('submit', function (event) {
         event.preventDefault();
         if (!form.reportValidity()) return;
+        if (!profileReady) {
+            message.textContent = 'Data akun belum tersedia. Muat ulang halaman sebelum mengubah password.';
+            message.className = 'form-message is-error';
+            return;
+        }
         var current = form.elements.password_lama.value;
         var next = form.elements.password_baru.value;
         var confirm = form.elements.password_konfirmasi.value;
@@ -22,16 +43,18 @@
             .finally(function () { button.disabled = false; });
     });
     document.addEventListener('cariez:authenticated', function (event) {
-        if (!event.detail) return;
-        ['nama_lengkap', 'email', 'no_hp', 'alamat'].forEach(function (key) { if (form.elements[key]) form.elements[key].value = event.detail[key] || ''; });
+        fillProfile(event.detail);
     });
-    window.AuthGuard.fetch(api, { credentials: 'same-origin', cache: 'no-store' })
-        .then(function (response) { return response.json(); })
-        .then(function (result) {
-            if (!result.status || !result.data) return;
-            ['nama_lengkap', 'email', 'no_hp', 'alamat'].forEach(function (key) { if (form.elements[key]) form.elements[key].value = result.data[key] || ''; });
-        })
-        .catch(function () {});
-    var logout = document.getElementById('userLogoutButton');
-    if (logout) logout.addEventListener('click', function (event) { event.preventDefault(); window.AuthGuard.logout(); });
+    document.addEventListener('cariez:auth-error', function (event) {
+        if (!message) return;
+        message.textContent = event.detail && event.detail.message || 'Data akun tidak dapat dimuat.';
+        message.className = 'form-message is-error is-load-error';
+    });
+    if (window.cariezAuthenticatedUser) fillProfile(window.cariezAuthenticatedUser);
+    else if (document.documentElement.classList.contains('auth-error')) {
+        if (message) {
+            message.textContent = 'Data akun tidak dapat dimuat.';
+            message.className = 'form-message is-error is-load-error';
+        }
+    }
 }());

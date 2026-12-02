@@ -1,5 +1,7 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
 require_once __DIR__ . '/../config/auth.php';
 cariezMulaiSesi();
 require_once __DIR__ . '/../config/koneksi.php';
@@ -41,6 +43,16 @@ if ($method === 'GET') {
         );
         if (!$query) kirimRespons(false, 'Query gagal disiapkan.', null, 500);
         $query->bind_param('i', $id);
+    } elseif (($_GET['me'] ?? '') === '1') {
+        $query = $koneksi->prepare(
+            'SELECT t.*, m.merek, m.model, m.varian, m.foto_utama
+             FROM transaksi t
+             LEFT JOIN mobil m ON t.id_mobil = m.id_mobil
+             WHERE t.id_pengguna = ?
+             ORDER BY t.tanggal_transaksi DESC'
+        );
+        if (!$query) kirimRespons(false, 'Query gagal disiapkan.', null, 500);
+        $query->bind_param('i', $idPenggunaSesi);
     } elseif (!cariezAdalahAdmin()) {
         $idPengguna = $idPenggunaSesi;
         $query = $koneksi->prepare(
@@ -103,14 +115,9 @@ if ($method === 'POST') {
         $data = ambilInputJson();
     }
 
-    $idPenggunaSesi = (int) ($_SESSION['id_pengguna'] ?? 0);
-    $idPenggunaInputRaw = $data['id_pengguna'] ?? 0;
-    $idPenggunaInput = is_scalar($idPenggunaInputRaw) ? (int) $idPenggunaInputRaw : 0;
+    $idPenggunaSesi = cariezPenggunaLogin();
     if ($idPenggunaSesi <= 0) {
         kirimRespons(false, 'Silakan login untuk membuat transaksi.', null, 401);
-    }
-    if ($idPenggunaInput !== $idPenggunaSesi) {
-        kirimRespons(false, 'Data pengguna tidak sesuai dengan sesi login.', null, 403);
     }
 
     $idPengguna  = $idPenggunaSesi;
@@ -347,19 +354,24 @@ if ($method === 'PUT') {
         if (!$aktifLain) { $koneksi->rollback(); kirimRespons(false, 'Pesanan aktif unit gagal diperiksa.', null, 500); }
         $aktifLain->bind_param('ii', $idMobil, $id);
         if (!$aktifLain->execute()) { $koneksi->rollback(); kirimRespons(false, 'Pesanan aktif unit gagal diperiksa.', null, 500); }
-        $setUnit = $aktifLain->get_result()->fetch_assoc()
+        if ($aktifLain->get_result()->fetch_assoc()) {
+            $koneksi->rollback();
+            kirimRespons(false, 'Unit tetap dipesan karena masih memiliki pesanan aktif lain.', null, 409);
+        }
+        $setUnit = $unit['status'] === 'Terjual'
             ? null
-            : $koneksi->prepare("UPDATE mobil SET status = 'Tersedia' WHERE id_mobil = ?");
+            : $koneksi->prepare("UPDATE mobil SET status = 'Tersedia' WHERE id_mobil = ? AND status <> 'Terjual'");
     } else {
         $setUnit = $koneksi->prepare("UPDATE mobil SET status = 'Terjual' WHERE id_mobil = ?");
     }
-    if ($status === 'Dibatalkan' && !$setUnit) {
+    if (!$setUnit && !($status === 'Dibatalkan' && $unit['status'] === 'Terjual')) {
         $koneksi->rollback();
-        kirimRespons(false, 'Unit tetap dipesan karena masih memiliki pesanan aktif lain.', null, 409);
+        kirimRespons(false, 'Pembaruan status unit gagal disiapkan.', null, 500);
     }
-    if (!$setUnit) { $koneksi->rollback(); kirimRespons(false, 'Pembaruan status unit gagal disiapkan.', null, 500); }
-    $setUnit->bind_param('i', $idMobil);
-    if (!$setUnit->execute()) { $koneksi->rollback(); kirimRespons(false, 'Status unit gagal diperbarui.', null, 500); }
+    if ($setUnit) {
+        $setUnit->bind_param('i', $idMobil);
+        if (!$setUnit->execute()) { $koneksi->rollback(); kirimRespons(false, 'Status unit gagal diperbarui.', null, 500); }
+    }
 
     $setTransaksi = $koneksi->prepare('UPDATE transaksi SET status = ? WHERE id_transaksi = ?');
     if (!$setTransaksi) { $koneksi->rollback(); kirimRespons(false, 'Pembaruan transaksi gagal disiapkan.', null, 500); }
@@ -388,28 +400,28 @@ if ($method === 'DELETE') {
     $idMobil = (int) $awal['id_mobil'];
 
     if (!$koneksi->begin_transaction()) kirimRespons(false, 'Penghapusan transaksi gagal dimulai.', null, 500);
-    $unitLock = $koneksi->prepare('SELECT id_mobil FROM mobil WHERE id_mobil = ? FOR UPDATE');
+    $unitLock = $koneksi->prepare('SELECT id_mobil, status FROM mobil WHERE id_mobil = ? FOR UPDATE');
     if (!$unitLock) { $koneksi->rollback(); kirimRespons(false, 'Unit gagal dikunci.', null, 500); }
     $unitLock->bind_param('i', $idMobil);
     if (!$unitLock->execute()) { $koneksi->rollback(); kirimRespons(false, 'Unit gagal dikunci.', null, 500); }
+    $unit = $unitLock->get_result()->fetch_assoc();
+    if (!$unit) { $koneksi->rollback(); kirimRespons(false, 'Unit transaksi tidak ditemukan.', null, 404); }
     $transaksiLock = $koneksi->prepare('SELECT id_mobil, status FROM transaksi WHERE id_transaksi = ? FOR UPDATE');
     if (!$transaksiLock) { $koneksi->rollback(); kirimRespons(false, 'Transaksi gagal dikunci.', null, 500); }
     $transaksiLock->bind_param('i', $id);
     if (!$transaksiLock->execute()) { $koneksi->rollback(); kirimRespons(false, 'Transaksi gagal dikunci.', null, 500); }
     $transaksi = $transaksiLock->get_result()->fetch_assoc();
-    if (!$transaksi) { $koneksi->rollback(); kirimRespons(false, 'Transaksi tidak ditemukan.', null, 404); }
+    if (!$transaksi || (int) $transaksi['id_mobil'] !== $idMobil) { $koneksi->rollback(); kirimRespons(false, 'Transaksi tidak ditemukan.', null, 404); }
 
-    if (in_array($transaksi['status'], ['Menunggu', 'Diproses'], true)) {
-        $aktif = $koneksi->prepare("SELECT id_transaksi FROM transaksi WHERE id_mobil = ? AND id_transaksi <> ? AND status IN ('Menunggu', 'Diproses') LIMIT 1 FOR UPDATE");
-        if (!$aktif) { $koneksi->rollback(); kirimRespons(false, 'Pesanan aktif gagal diperiksa.', null, 500); }
-        $aktif->bind_param('ii', $idMobil, $id);
-        if (!$aktif->execute()) { $koneksi->rollback(); kirimRespons(false, 'Pesanan aktif gagal diperiksa.', null, 500); }
-        if (!$aktif->get_result()->fetch_assoc()) {
-            $tersedia = $koneksi->prepare("UPDATE mobil SET status = 'Tersedia' WHERE id_mobil = ?");
-            if (!$tersedia) { $koneksi->rollback(); kirimRespons(false, 'Status unit gagal diperbarui.', null, 500); }
-            $tersedia->bind_param('i', $idMobil);
-            if (!$tersedia->execute()) { $koneksi->rollback(); kirimRespons(false, 'Status unit gagal diperbarui.', null, 500); }
-        }
+    $aktif = $koneksi->prepare("SELECT id_transaksi FROM transaksi WHERE id_mobil = ? AND id_transaksi <> ? AND status IN ('Menunggu', 'Diproses') LIMIT 1 FOR UPDATE");
+    if (!$aktif) { $koneksi->rollback(); kirimRespons(false, 'Pesanan aktif gagal diperiksa.', null, 500); }
+    $aktif->bind_param('ii', $idMobil, $id);
+    if (!$aktif->execute()) { $koneksi->rollback(); kirimRespons(false, 'Pesanan aktif gagal diperiksa.', null, 500); }
+    if (!$aktif->get_result()->fetch_assoc() && $unit['status'] !== 'Terjual') {
+        $tersedia = $koneksi->prepare("UPDATE mobil SET status = 'Tersedia' WHERE id_mobil = ? AND status <> 'Terjual'");
+        if (!$tersedia) { $koneksi->rollback(); kirimRespons(false, 'Status unit gagal diperbarui.', null, 500); }
+        $tersedia->bind_param('i', $idMobil);
+        if (!$tersedia->execute()) { $koneksi->rollback(); kirimRespons(false, 'Status unit gagal diperbarui.', null, 500); }
     }
     $query = $koneksi->prepare('DELETE FROM transaksi WHERE id_transaksi = ?');
     if (!$query) { $koneksi->rollback(); kirimRespons(false, 'Query gagal disiapkan.', null, 500); }

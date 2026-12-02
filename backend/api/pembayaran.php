@@ -1,5 +1,7 @@
 <?php
 header('Content-Type: application/json; charset=utf-8');
+header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
+header('Pragma: no-cache');
 require_once __DIR__ . '/../config/auth.php';
 cariezMulaiSesi();
 require_once __DIR__ . '/../config/koneksi.php';
@@ -41,6 +43,16 @@ if ($method === 'GET') {
         );
         if (!$query) kirimRespons(false, 'Query gagal disiapkan.', null, 500);
         $query->bind_param('i', $id);
+    } elseif (($_GET['me'] ?? '') === '1') {
+        $query = $koneksi->prepare(
+            'SELECT pb.*
+             FROM pembayaran pb
+             INNER JOIN transaksi t ON pb.id_transaksi = t.id_transaksi
+             WHERE t.id_pengguna = ?
+             ORDER BY pb.tanggal_pembayaran DESC'
+        );
+        if (!$query) kirimRespons(false, 'Query gagal disiapkan.', null, 500);
+        $query->bind_param('i', $idPenggunaSesi);
     } elseif (!cariezAdalahAdmin()) {
         $query = $koneksi->prepare('SELECT pb.* FROM pembayaran pb INNER JOIN transaksi t ON pb.id_transaksi = t.id_transaksi WHERE t.id_pengguna = ? ORDER BY pb.tanggal_pembayaran DESC');
         if (!$query) kirimRespons(false, 'Query gagal disiapkan.', null, 500);
@@ -187,16 +199,18 @@ if ($method === 'PUT') {
         kirimRespons(false, 'Status tidak valid.', null, 400);
     }
 
-    $cek = $koneksi->prepare('SELECT id_pembayaran FROM pembayaran WHERE id_pembayaran = ?');
-    if (!$cek) kirimRespons(false, 'Pembayaran gagal diperiksa.', null, 500);
+    if (!$koneksi->begin_transaction()) kirimRespons(false, 'Pembaruan pembayaran gagal dimulai.', null, 500);
+    $cek = $koneksi->prepare('SELECT id_pembayaran FROM pembayaran WHERE id_pembayaran = ? FOR UPDATE');
+    if (!$cek) { $koneksi->rollback(); kirimRespons(false, 'Pembayaran gagal diperiksa.', null, 500); }
     $cek->bind_param('i', $id);
-    if (!$cek->execute()) kirimRespons(false, 'Pembayaran gagal diperiksa.', null, 500);
-    if (!$cek->get_result()->fetch_assoc()) kirimRespons(false, 'Pembayaran tidak ditemukan.', null, 404);
+    if (!$cek->execute()) { $koneksi->rollback(); kirimRespons(false, 'Pembayaran gagal diperiksa.', null, 500); }
+    if (!$cek->get_result()->fetch_assoc()) { $koneksi->rollback(); kirimRespons(false, 'Pembayaran tidak ditemukan.', null, 404); }
 
     $query = $koneksi->prepare('UPDATE pembayaran SET status = ? WHERE id_pembayaran = ?');
-    if (!$query) kirimRespons(false, 'Query gagal disiapkan.', null, 500);
+    if (!$query) { $koneksi->rollback(); kirimRespons(false, 'Query gagal disiapkan.', null, 500); }
     $query->bind_param('si', $status, $id);
-    if (!$query->execute()) kirimRespons(false, 'Status pembayaran gagal diperbarui.', null, 500);
+    if (!$query->execute()) { $koneksi->rollback(); kirimRespons(false, 'Status pembayaran gagal diperbarui.', null, 500); }
+    if (!$koneksi->commit()) { $koneksi->rollback(); kirimRespons(false, 'Status pembayaran gagal disimpan.', null, 500); }
     kirimRespons(true, 'Status pembayaran berhasil diperbarui.');
 }
 

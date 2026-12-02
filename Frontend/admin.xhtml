@@ -106,10 +106,10 @@
         <!-- Footer -->
         <div class="sidebar__footer">
             <div class="sidebar__user">
-                <div class="sidebar__avatar">A</div>
+                <div class="sidebar__avatar" id="sidebarAvatar">…</div>
                 <div class="sidebar__user-info">
-                    <div class="sidebar__username" id="sidebarUsername">Admin</div>
-                    <div class="sidebar__role">Administrator</div>
+                    <div class="sidebar__username" id="sidebarUsername">Memuat akun…</div>
+                    <div class="sidebar__role" id="sidebarRole">Memuat peran…</div>
                 </div>
             </div>
             <button class="sidebar__link" id="btnLogout" style="margin-top:8px">
@@ -301,6 +301,7 @@
                         <h2>Kelola Mobil</h2>
                         <p>Daftar unit mobil yang tersedia di CARIEZ</p>
                     </div>
+                    <button class="btn btn-primary" type="button" id="btnTambahMobil">Tambah Mobil</button>
                 </div>
 
                 <div class="card">
@@ -465,10 +466,11 @@
                                     <th>Deskripsi</th>
                                     <th>Biaya</th>
                                     <th>Bengkel</th>
+                                    <th>Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="riwayatBody">
-                                <tr><td colspan="6" class="empty-state" style="padding:40px"><p>Memuat data...</p></td></tr>
+                                <tr><td colspan="7" class="empty-state" style="padding:40px"><p>Memuat data...</p></td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -556,19 +558,74 @@
     </div>
 
     <!-- ===================================================
+         MODAL: TAMBAH MOBIL
+         =================================================== -->
+    <div class="modal-overlay" id="modalTambahMobil" role="dialog" aria-modal="true" aria-labelledby="modalTambahMobilTitle">
+        <div class="modal modal--edit-mobil">
+            <div class="modal__header">
+                <h2 class="modal__title" id="modalTambahMobilTitle">Tambah Unit Mobil</h2>
+                <button class="modal__close" id="closeTambahMobil" type="button" aria-label="Tutup">×</button>
+            </div>
+            <form class="modal__body" id="formTambahMobil">
+                <div class="form-row">
+                    <div class="form-group"><label for="mobilTambahMerek">Merek</label><input id="mobilTambahMerek" name="merek" type="text" maxlength="100" required="required" /></div>
+                    <div class="form-group"><label for="mobilTambahModel">Model</label><input id="mobilTambahModel" name="model" type="text" maxlength="100" required="required" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="mobilTambahVarian">Varian</label><input id="mobilTambahVarian" name="varian" type="text" maxlength="100" required="required" /></div>
+                    <div class="form-group"><label for="mobilTambahTahun">Tahun Produksi</label><input id="mobilTambahTahun" name="tahun_produksi" type="number" min="1886" max="2100" step="1" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="mobilTambahHarga">Harga OTR (Rp)</label><input id="mobilTambahHarga" name="harga" type="number" min="1" step="1000" required="required" /></div>
+                    <div class="form-group"><label for="mobilTambahHargaKredit">Harga Kredit (Rp)</label><input id="mobilTambahHargaKredit" name="harga_kredit" type="number" min="0" step="1000" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="mobilTambahKondisi">Kondisi</label><select id="mobilTambahKondisi" name="kondisi" required="required"><option value="">Pilih kondisi</option><option value="Baru">Baru</option><option value="Bekas">Bekas</option></select></div>
+                    <div class="form-group"><label for="mobilTambahKategori">Kategori</label><input id="mobilTambahKategori" name="kategori" type="text" maxlength="80" placeholder="Contoh: SUV" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="mobilTambahWarna">Warna</label><input id="mobilTambahWarna" name="warna" type="text" maxlength="60" /></div>
+                    <div class="form-group"><label for="mobilTambahTransmisi">Transmisi</label><input id="mobilTambahTransmisi" name="jenis_transmisi" type="text" maxlength="60" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="mobilTambahKm">Kilometer</label><input id="mobilTambahKm" name="kilometer" type="number" min="0" step="1" /></div>
+                    <div class="form-group"><label for="mobilTambahFoto">URL/path foto utama</label><input id="mobilTambahFoto" name="foto_utama" type="text" maxlength="255" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="mobilTambahCc">Kapasitas Mesin (cc)</label><input id="mobilTambahCc" name="kapasitas_cc" type="number" min="0" step="1" /></div>
+                    <div class="form-group"><label for="mobilTambahTenaga">Tenaga (HP)</label><input id="mobilTambahTenaga" name="tenaga_hp" type="number" min="0" step="0.1" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="mobilTambahTorsi">Torsi (Nm)</label><input id="mobilTambahTorsi" name="torsi_nm" type="number" min="0" step="0.1" /></div>
+                    <div class="form-group"><label for="mobilTambahKursi">Kapasitas Kursi</label><input id="mobilTambahKursi" name="kapasitas_kursi" type="number" min="0" step="1" /></div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group"><label for="mobilTambahPromoPersen">Diskon (%)</label><input id="mobilTambahPromoPersen" name="discount_percent" type="number" min="0" max="100" step="0.1" /></div>
+                    <div class="form-group"><label for="mobilTambahPromoNominal">Diskon nominal (Rp)</label><input id="mobilTambahPromoNominal" name="discount_amount" type="number" min="0" step="1000" /></div>
+                </div>
+                <div class="form-group"><label for="mobilTambahPromoLabel">Label promo</label><input id="mobilTambahPromoLabel" name="promo_label" type="text" maxlength="120" /></div>
+                <div class="form-group"><label for="mobilTambahDeskripsi">Deskripsi</label><textarea id="mobilTambahDeskripsi" name="deskripsi" rows="3" maxlength="10000"></textarea></div>
+                <p id="tambahMobilMessage" class="edit-mobil-message" role="status" aria-live="polite"></p>
+                <div class="modal__footer"><button class="btn btn-secondary" id="cancelTambahMobil" type="button">Batal</button><button class="btn btn-primary" id="saveTambahMobil" type="submit">Simpan Mobil</button></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================
          MODAL: TAMBAH RIWAYAT SERVIS
          =================================================== -->
     <div class="modal-overlay" id="modalTambahRiwayat" role="dialog" aria-modal="true" aria-labelledby="modalRiwayatTitle">
         <div class="modal">
             <div class="modal__header">
                 <h2 class="modal__title" id="modalRiwayatTitle">Tambah Riwayat Servis</h2>
-                <button class="modal__close" id="btnTutupModalRiwayat" aria-label="Tutup">
+                <button class="modal__close" id="btnTutupModalRiwayat" type="button" aria-label="Tutup">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
                     </svg>
                 </button>
             </div>
             <form class="modal__body" id="formTambahRiwayat">
+                <input type="hidden" id="rwIdRiwayat" name="id_riwayat_servis" />
                 <div class="form-row">
                     <div class="form-group">
                         <label for="rwIdMobil">ID Mobil</label>
@@ -596,7 +653,7 @@
             </form>
             <div class="modal__footer">
                 <button class="btn btn-secondary" id="btnBatalRiwayat" type="button">Batal</button>
-                <button class="btn btn-primary" type="submit" form="formTambahRiwayat">Simpan</button>
+                <button class="btn btn-primary" id="btnSimpanRiwayat" type="submit" form="formTambahRiwayat">Simpan</button>
             </div>
         </div>
     </div>
@@ -650,7 +707,7 @@
     <!-- ===== TOAST CONTAINER ===== -->
     <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-    <script src="js/authGuard.js"></script>
-    <script src="js/admin.js"></script>
+    <script src="js/authGuard.js?v=logout-20261202"></script>
+    <script src="js/admin.js?v=logout-20261202"></script>
 </body>
 </html>

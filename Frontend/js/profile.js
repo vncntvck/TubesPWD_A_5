@@ -4,8 +4,6 @@
     var form = document.getElementById('profileForm');
     var message = document.getElementById('profileMessage');
     var editButton = document.getElementById('editProfileButton');
-    var logoutButton = document.getElementById('userLogoutButton');
-    if (!logoutButton) logoutButton = document.getElementById('userLogoutLink');
     var cancelButton = document.getElementById('cancelProfileEdit');
     var loadedProfile = null;
 
@@ -17,8 +15,9 @@
     }
     function fill(profile) {
         loadedProfile = profile;
+        if (editButton) editButton.disabled = false;
         ['nama_lengkap', 'email', 'no_hp', 'alamat'].forEach(function (key) {
-            var field = form.elements[key];
+            var field = form && form.elements[key];
             if (field) field.value = profile[key] || '';
         });
         var displayName = document.getElementById('profileDisplayName');
@@ -30,11 +29,19 @@
         if (displayAddress) displayAddress.textContent = profile.alamat || 'Alamat belum diisi';
         if (avatar) avatar.textContent = (profile.nama_lengkap || profile.username || 'U').trim().split(/\s+/).slice(0, 2).map(function (part) { return part.charAt(0).toUpperCase(); }).join('');
     }
-    function fetchProfile() {
-        return window.AuthGuard.fetch(api, { credentials: 'same-origin', cache: 'no-store' })
-            .then(function (response) { return response.json().then(function (result) { if (!response.ok || !result.status) throw new Error(result.pesan || 'Profil gagal dimuat.'); return result.data; }); })
-            .then(fill)
-            .catch(function (error) { setMessage(error.message || 'Tidak dapat memuat profil.', true); });
+    function showProfileUnavailable(error) {
+        if (!loadedProfile) {
+            var displayName = document.getElementById('profileDisplayName');
+            var displayEmail = document.getElementById('profileDisplayEmail');
+            var displayAddress = document.getElementById('profileDisplayAddress');
+            var avatar = document.getElementById('profileAvatar');
+            if (displayName) displayName.textContent = 'Profil tidak tersedia';
+            if (displayEmail) displayEmail.textContent = '—';
+            if (displayAddress) displayAddress.textContent = 'Alamat tidak dapat dimuat';
+            if (avatar) avatar.textContent = '—';
+            if (editButton) editButton.disabled = true;
+        }
+        setMessage(error.message || 'Tidak dapat memuat profil.', true);
     }
     if (form) {
         form.addEventListener('submit', function (event) {
@@ -62,7 +69,19 @@
         if (!form.hidden && loadedProfile) form.elements.nama_lengkap.focus();
     });
     if (cancelButton && form) cancelButton.addEventListener('click', function () { if (loadedProfile) fill(loadedProfile); form.hidden = true; editButton.setAttribute('aria-expanded', 'false'); setMessage('', false); });
-    if (logoutButton) logoutButton.addEventListener('click', function (event) { event.preventDefault(); window.AuthGuard.logout(); });
-    document.addEventListener('cariez:authenticated', function (event) { if (event.detail) fill(event.detail); });
-    fetchProfile();
+    document.addEventListener('cariez:authenticated', function (event) {
+        if (event.detail) {
+            fill(event.detail);
+            setMessage('', false);
+        }
+    });
+    document.addEventListener('cariez:auth-error', function (event) {
+        showProfileUnavailable(new Error(event.detail && event.detail.message || 'Profil gagal dimuat.'));
+    });
+    if (window.cariezAuthenticatedUser) {
+        fill(window.cariezAuthenticatedUser);
+        setMessage('', false);
+    } else if (document.documentElement.classList.contains('auth-error')) {
+        showProfileUnavailable(new Error('Profil gagal dimuat. Silakan muat ulang halaman.'));
+    }
 }());

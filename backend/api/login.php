@@ -21,7 +21,12 @@ $query->execute();
 $hasil = $query->get_result()->fetch_assoc();
 
 if ($hasil && password_verify($password, $hasil['password'])) {
-    session_regenerate_id(true);
+    if (!session_regenerate_id(true)) {
+        http_response_code(500);
+        echo json_encode(['status' => false, 'pesan' => 'Sesi login gagal dibuat.']);
+        exit;
+    }
+    $_SESSION = [];
     $role = $hasil['role'] ?? 'user';
     $_SESSION['id_pengguna'] = $hasil['id_pengguna'];
     $_SESSION['username']    = $hasil['username'];

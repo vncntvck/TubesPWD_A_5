@@ -77,16 +77,22 @@ document.addEventListener('DOMContentLoaded', function () {
             }
 
             showMessage(result.pesan || 'Login berhasil.', false);
+            var role = String(result.role || 'user').toLowerCase();
             /* Simpan ke sessionStorage untuk alur pembayaran */
-            if (result.id_pengguna) {
-                sessionStorage.setItem('id_pengguna', result.id_pengguna);
-                sessionStorage.setItem('username', result.username || '');
-            }
-            var target = 'index.xhtml';
+            ['id_transaksi', 'id_mobil', 'nama_mobil', 'harga_mobil', 'total_harga', 'uang_muka', 'metode_pembayaran'].forEach(function (key) {
+                try { sessionStorage.removeItem(key); } catch (ignore) {}
+            });
+            try {
+                if (result.id_pengguna) {
+                    sessionStorage.setItem('id_pengguna', result.id_pengguna);
+                    sessionStorage.setItem('username', result.username || '');
+                }
+            } catch (ignore) {}
+            var target = role === 'admin' ? 'admin.xhtml' : 'index.xhtml';
             try {
                 var requestedTarget = sessionStorage.getItem('cariez_return_to') || '';
                 sessionStorage.removeItem('cariez_return_to');
-                if (requestedTarget.charAt(0) === '/' && requestedTarget.indexOf('//') !== 0 && !/login\.xhtml/i.test(requestedTarget)) {
+                if (role !== 'admin' && requestedTarget.charAt(0) === '/' && requestedTarget.indexOf('//') !== 0 && !/login\.xhtml|admin\.xhtml/i.test(requestedTarget)) {
                     var targetUrl = new URL(requestedTarget, window.location.origin);
                     if (targetUrl.origin === window.location.origin && targetUrl.pathname.toLowerCase().indexOf('/frontend/') !== -1) {
                         target = targetUrl.pathname + targetUrl.search + targetUrl.hash;

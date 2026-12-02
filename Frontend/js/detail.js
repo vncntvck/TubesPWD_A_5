@@ -190,11 +190,6 @@
         if (el) el.textContent = value || '—';
     }
 
-    function setHtml(id, value) {
-        var el = document.getElementById(id);
-        if (el) el.innerHTML = value || '';
-    }
-
     function setAttr(id, attr, value) {
         var el = document.getElementById(id);
         if (el) el.setAttribute(attr, value || '');

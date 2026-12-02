@@ -280,8 +280,13 @@
     }
 
     function loadDashboard() {
-        fetch(API + 'mobil.php')
-            .then(function (r) { return r.json(); })
+        fetch(API + 'mobil.php', { cache: 'no-store', credentials: 'same-origin' })
+            .then(function (r) {
+                return r.json().then(function (res) {
+                    if (!r.ok || !res.status) throw new Error(res.pesan || 'Gagal memuat data mobil.');
+                    return res;
+                });
+            })
             .then(function (res) {
                 if (!res.status || !Array.isArray(res.data)) {
                     showStockDistributionError();
@@ -291,16 +296,16 @@
             })
             .catch(showStockDistributionError);
 
-        fetch(API + 'transaksi.php')
-            .then(function (r) { return r.json(); })
-            .then(function (res) {
-                if (!res.status || !Array.isArray(res.data)) {
-                    var invalidTbody = el('recentTransaksiBody');
-                    if (invalidTbody) {
-                        invalidTbody.innerHTML = '<tr><td colspan="5" class="empty-state" style="padding:40px"><p>Data transaksi tidak tersedia.</p></td></tr>';
+        fetch(API + 'transaksi.php', { cache: 'no-store', credentials: 'same-origin' })
+            .then(function (r) {
+                return r.json().then(function (res) {
+                    if (!r.ok || !res.status || !Array.isArray(res.data)) {
+                        throw new Error(res.pesan || 'Data transaksi gagal dimuat.');
                     }
-                    return;
-                }
+                    return res;
+                });
+            })
+            .then(function (res) {
                 var total    = res.data.length;
                 var proses   = res.data.filter(function (t) { return t.status === 'Diproses'; }).length;
                 var pendapatan = res.data
@@ -332,11 +337,14 @@
                     );
                 });
             })
-            .catch(function () {
+            .catch(function (error) {
                 var tbody = el('recentTransaksiBody');
                 if (tbody) {
-                    tbody.innerHTML = '<tr><td colspan="5" class="empty-state" style="padding:40px"><p>Gagal memuat data transaksi.</p></td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="5" class="empty-state" style="padding:40px"><p>' + safeText(error.message || 'Gagal memuat data transaksi.') + '</p></td></tr>';
                 }
+                if (el('statTotalTransaksi')) el('statTotalTransaksi').textContent = '—';
+                if (el('statDiproses')) el('statDiproses').textContent = '—';
+                if (el('statPendapatan')) el('statPendapatan').textContent = '—';
             });
     }
 
@@ -394,8 +402,13 @@
 
         tbody.innerHTML = '<tr><td colspan="10"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></td></tr>';
 
-        fetch(API + 'mobil.php')
-            .then(function (r) { return r.json(); })
+        fetch(API + 'mobil.php', { cache: 'no-store', credentials: 'same-origin' })
+            .then(function (r) {
+                return r.json().then(function (res) {
+                    if (!r.ok || !res.status) throw new Error(res.pesan || 'Gagal memuat data mobil.');
+                    return res;
+                });
+            })
             .then(function (res) {
                 daftarMobil = res.data || [];
                 renderMobil(daftarMobil);
@@ -428,7 +441,7 @@
             var nominalPromo = Number(m.discount_amount) > 0 ? Number(m.discount_amount) : harga * (Number(m.discount_percent) || 0) / 100;
             var labelPromo = m.promo_label || (Number(m.discount_percent) > 0 ? 'Diskon ' + Number(m.discount_percent) + '%' : 'Potongan harga');
             var promoCell = nominalPromo > 0
-                ? '<span class="badge badge--orange">' + safeText(labelPromo) + '</span><br><span class="td-muted">Hemat ' + rupiah(nominalPromo) + '</span>'
+                ? '<span class="badge badge--orange">' + safeText(labelPromo) + '</span><br /><span class="td-muted">Hemat ' + rupiah(nominalPromo) + '</span>'
                 : '<span class="td-muted">Tanpa promo</span>';
             tbody.insertAdjacentHTML('beforeend',
                 '<tr>' +
@@ -446,6 +459,7 @@
                 '<td>' +
                 '<div style="display:flex;gap:6px">' +
                 '<button class="btn btn-secondary btn-sm" type="button" data-edit-mobil="' + mobileId + '">Edit</button>' +
+                '<button class="btn btn-danger btn-sm" type="button" data-delete-mobil="' + mobileId + '">Hapus</button>' +
                 '</div>' +
                 '</td>' +
                 '</tr>'
@@ -474,9 +488,33 @@
     if (mobilFilterKategori) mobilFilterKategori.addEventListener('change', filterMobil);
     var mobilBody = el('mobilBody');
     if (mobilBody) mobilBody.addEventListener('click', function (event) {
-        var button = event.target.closest('[data-edit-mobil]');
-        if (button) editMobil(Number(button.getAttribute('data-edit-mobil')));
+        var editButton = event.target.closest('[data-edit-mobil]');
+        var deleteButton = event.target.closest('[data-delete-mobil]');
+        if (editButton) editMobil(Number(editButton.getAttribute('data-edit-mobil')));
+        if (deleteButton) hapusMobil(Number(deleteButton.getAttribute('data-delete-mobil')), deleteButton);
     });
+
+    function hapusMobil(idMobil, button) {
+        if (!idMobil || !window.confirm('Hapus unit mobil #' + idMobil + '? Data dengan transaksi, servis, atau inquiry terkait tidak dapat dihapus.')) return;
+        button.disabled = true;
+        button.textContent = 'Menghapus…';
+        fetch(API + 'mobil.php?id=' + encodeURIComponent(idMobil), {
+            method: 'DELETE',
+            credentials: 'same-origin'
+        }).then(function (response) {
+            return response.json().then(function (result) {
+                if (!response.ok || !result.status) throw new Error(result.pesan || 'Mobil gagal dihapus.');
+                showToast(result.pesan || 'Mobil berhasil dihapus.', 'success');
+                loadMobil();
+                loadDashboard();
+            });
+        }).catch(function (error) {
+            showToast(error.message || 'Koneksi gagal.', 'error');
+        }).finally(function () {
+            button.disabled = false;
+            button.textContent = 'Hapus';
+        });
+    }
 
     /* ============================================================
        TRANSAKSI PAGE
@@ -488,14 +526,21 @@
         if (!tbody) return;
         tbody.innerHTML = '<tr><td colspan="8"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></td></tr>';
 
-        fetch(API + 'transaksi.php')
-            .then(function (r) { return r.json(); })
+        fetch(API + 'transaksi.php', { cache: 'no-store', credentials: 'same-origin' })
+            .then(function (r) {
+                return r.json().then(function (res) {
+                    if (!r.ok || !res.status || !Array.isArray(res.data)) {
+                        throw new Error(res.pesan || 'Data transaksi gagal dimuat.');
+                    }
+                    return res;
+                });
+            })
             .then(function (res) {
-                daftarTransaksi = res.data || [];
+                daftarTransaksi = res.data;
                 renderTransaksi(daftarTransaksi);
             })
-            .catch(function () {
-                tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><p>Gagal memuat data transaksi.</p></div></td></tr>';
+            .catch(function (error) {
+                tbody.innerHTML = '<tr><td colspan="8"><div class="empty-state"><p>' + safeText(error.message || 'Gagal memuat data transaksi.') + '</p></div></td></tr>';
             });
     }
 
@@ -518,13 +563,13 @@
             tbody.insertAdjacentHTML('beforeend',
                 '<tr>' +
                 '<td><strong>#' + transactionId + '</strong></td>' +
-                '<td>' + safeText(t.username) + '<br><span class="td-muted">' + safeText(t.email) + '</span></td>' +
-                '<td>' + safeText(t.merek) + ' ' + safeText(t.model) + '<br><span class="td-muted">' + safeText(t.varian) + '</span></td>' +
+                '<td>' + safeText(t.username) + '<br /><span class="td-muted">' + safeText(t.email) + '</span></td>' +
+                '<td>' + safeText(t.merek) + ' ' + safeText(t.model) + '<br /><span class="td-muted">' + safeText(t.varian) + '</span></td>' +
                 '<td>' + rupiah(t.total_harga) + '</td>' +
                 '<td>' + safeText(t.metode_pembayaran) + '</td>' +
                 '<td>' + statusBadge(t.status) + '</td>' +
                 '<td>' + tanggal(t.tanggal_transaksi) + '</td>' +
-                '<td class="transaction-status-actions"><select aria-label="Status transaksi ' + transactionId + '" data-transaction-status="' + transactionId + '">' + options + '</select><button class="btn btn-secondary btn-sm" type="button" data-save-transaction="' + transactionId + '">Simpan</button></td>' +
+                '<td class="transaction-status-actions"><select aria-label="Status transaksi ' + transactionId + '" data-transaction-status="' + transactionId + '">' + options + '</select><button class="btn btn-secondary btn-sm" type="button" data-save-transaction="' + transactionId + '">Simpan</button><button class="btn btn-danger btn-sm" type="button" data-delete-transaction="' + transactionId + '">Hapus</button></td>' +
                 '</tr>'
             );
         });
@@ -549,6 +594,11 @@
     if (transaksiFilterStatus) transaksiFilterStatus.addEventListener('change', filterTransaksi);
     var transaksiBody = el('transaksiBody');
     if (transaksiBody) transaksiBody.addEventListener('click', function (event) {
+        var deleteButton = event.target.closest('[data-delete-transaction]');
+        if (deleteButton) {
+            hapusTransaksi(Number(deleteButton.getAttribute('data-delete-transaction')), deleteButton);
+            return;
+        }
         var button = event.target.closest('[data-save-transaction]');
         if (!button) return;
         var id = Number(button.getAttribute('data-save-transaction'));
@@ -565,10 +615,38 @@
                 showToast(result.pesan, 'success');
                 loadTransaksi();
                 loadMobil();
+                loadDashboard();
             });
         }).catch(function (error) { showToast(error.message || 'Koneksi gagal.', 'error'); })
           .finally(function () { button.disabled = false; });
     });
+
+    function hapusTransaksi(idTransaksi, button) {
+        if (!idTransaksi || !window.confirm('Hapus transaksi #' + idTransaksi + '? Tindakan ini tidak dapat dibatalkan.')) return;
+        button.disabled = true;
+        button.textContent = 'Menghapus…';
+        fetch(API + 'transaksi.php?id=' + encodeURIComponent(idTransaksi), {
+            method: 'DELETE',
+            credentials: 'same-origin'
+        }).then(function (response) {
+            return response.json().then(function (result) {
+                if (!response.ok || !result.status) throw new Error(result.pesan || 'Transaksi gagal dihapus.');
+                daftarTransaksi = daftarTransaksi.filter(function (item) {
+                    return Number(item.id_transaksi) !== idTransaksi;
+                });
+                filterTransaksi();
+                showToast(result.pesan || 'Transaksi berhasil dihapus.', 'success');
+                loadTransaksi();
+                loadMobil();
+                loadDashboard();
+            });
+        }).catch(function (error) {
+            showToast(error.message || 'Koneksi gagal.', 'error');
+        }).finally(function () {
+            button.disabled = false;
+            button.textContent = 'Hapus';
+        });
+    }
 
     /* ============================================================
        PEMBAYARAN PAGE
@@ -580,14 +658,21 @@
         if (!tbody) return;
         tbody.innerHTML = '<tr><td colspan="7"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></td></tr>';
 
-        fetch(API + 'pembayaran.php')
-            .then(function (r) { return r.json(); })
+        fetch(API + 'pembayaran.php', { cache: 'no-store', credentials: 'same-origin' })
+            .then(function (r) {
+                return r.json().then(function (res) {
+                    if (!r.ok || !res.status || !Array.isArray(res.data)) {
+                        throw new Error(res.pesan || 'Data pembayaran gagal dimuat.');
+                    }
+                    return res;
+                });
+            })
             .then(function (res) {
-                daftarPembayaran = res.data || [];
+                daftarPembayaran = res.data;
                 renderPembayaran(daftarPembayaran);
             })
-            .catch(function () {
-                tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><p>Gagal memuat data pembayaran.</p></div></td></tr>';
+            .catch(function (error) {
+                tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><p>' + safeText(error.message || 'Gagal memuat data pembayaran.') + '</p></div></td></tr>';
             });
     }
 
@@ -715,7 +800,7 @@
                 '<tr>' +
                 '<td><strong>#' + idPembeli + '</strong></td>' +
                 '<td>' + safeText(ktp.nama_lengkap) + '</td>' +
-                '<td>' + safeText(ktp.username) + '<br><span class="td-muted">' +
+                '<td>' + safeText(ktp.username) + '<br /><span class="td-muted">' +
                 safeText(ktp.email) + '</span></td>' +
                 '<td>' + safeText(ktp.nik) + '</td>' +
                 '<td>' + viewLink + '</td>' +
@@ -811,9 +896,9 @@
             var schedule = item.jadwal ? String(item.jadwal).replace('T', ' ').slice(0, 16) : 'Belum ditentukan';
             inquiryBody.insertAdjacentHTML('beforeend',
                 '<tr>' +
-                '<td><strong>#' + id + '</strong><br><span class="td-muted">' + tanggal(item.dibuat_pada) + '</span></td>' +
-                '<td>' + safeText(item.jenis) + '<br><span class="td-muted">' + safeText(unit) + '</span></td>' +
-                '<td>' + safeText(item.nama) + '<br><span class="td-muted">' + safeText(item.email) + '<br>' + safeText(item.no_hp) + '</span></td>' +
+                '<td><strong>#' + id + '</strong><br /><span class="td-muted">' + tanggal(item.dibuat_pada) + '</span></td>' +
+                '<td>' + safeText(item.jenis) + '<br /><span class="td-muted">' + safeText(unit) + '</span></td>' +
+                '<td>' + safeText(item.nama) + '<br /><span class="td-muted">' + safeText(item.email) + '<br />' + safeText(item.no_hp) + '</span></td>' +
                 '<td>' + safeText(schedule) + '</td>' +
                 '<td>' + safeText(item.catatan, '—') + '</td>' +
                 '<td>' + statusBadge(item.status) + '</td>' +
@@ -876,10 +961,10 @@
             var name = [row.merek, row.model, row.varian].filter(Boolean).join(' ') || ('Mobil #' + row.car_id);
             var discount = Number(row.effective_discount_amount) || 0;
             var promo = discount > 0
-                ? '<span class="badge badge--orange">' + safeText(row.promo_label, 'Promo aktif') + '</span><br><span class="td-muted">Hemat ' + rupiah(discount) + ' · Harga net ' + rupiah(row.discounted_price) + '</span>'
+                ? '<span class="badge badge--orange">' + safeText(row.promo_label, 'Promo aktif') + '</span><br /><span class="td-muted">Hemat ' + rupiah(discount) + ' · Harga net ' + rupiah(row.discounted_price) + '</span>'
                 : '<span class="td-muted">Tidak ada diskon aktif</span>';
             brochureRequestsBody.insertAdjacentHTML('beforeend',
-                '<tr><td><strong>' + safeText(name) + '</strong><br><span class="td-muted">#' + Number(row.car_id) + '</span></td>' +
+                '<tr><td><strong>' + safeText(name) + '</strong><br /><span class="td-muted">#' + Number(row.car_id) + '</span></td>' +
                 '<td>' + rupiah(row.harga) + '</td><td>' + promo + '</td>' +
                 '<td><span class="badge badge--blue">' + Number(row.request_count) + ' permintaan</span></td>' +
                 '<td>' + safeText(tanggal(row.latest_request)) + '</td></tr>'
@@ -898,16 +983,21 @@
     function loadRiwayat() {
         var tbody = el('riwayatBody');
         if (!tbody) return;
-        tbody.innerHTML = '<tr><td colspan="6"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7"><div class="skeleton skeleton-row"></div><div class="skeleton skeleton-row"></div></td></tr>';
 
-        fetch(API + 'riwayat_servis.php')
-            .then(function (r) { return r.json(); })
+        fetch(API + 'riwayat_servis.php', { cache: 'no-store', credentials: 'same-origin' })
+            .then(function (r) {
+                return r.json().then(function (res) {
+                    if (!r.ok || !res.status) throw new Error(res.pesan || 'Gagal memuat riwayat servis.');
+                    return res;
+                });
+            })
             .then(function (res) {
                 daftarRiwayat = res.data || [];
                 renderRiwayat(daftarRiwayat);
             })
             .catch(function () {
-                tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><p>Gagal memuat riwayat servis.</p></div></td></tr>';
+                tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><p>Gagal memuat riwayat servis.</p></div></td></tr>';
             });
     }
 
@@ -917,23 +1007,24 @@
         tbody.innerHTML = '';
 
         if (data.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6"><div class="empty-state"><p>Tidak ada riwayat servis.</p></div></td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7"><div class="empty-state"><p>Tidak ada riwayat servis.</p></div></td></tr>';
             return;
         }
 
         data.forEach(function (r) {
             tbody.insertAdjacentHTML('beforeend',
                 '<tr>' +
-                '<td><strong>#' + r.id_riwayat_servis + '</strong></td>' +
-                '<td><span class="td-muted">#' + r.id_mobil + '</span></td>' +
+                '<td><strong>#' + safeText(r.id_riwayat_servis) + '</strong></td>' +
+                '<td><span class="td-muted">#' + safeText(r.id_mobil) + '</span></td>' +
                 '<td>' + tanggal(r.tanggal_servis) + '</td>' +
                 '<td>' + safeText(r.deskripsi_servis) + '</td>' +
                 '<td>' + rupiah(r.biaya_servis) + '</td>' +
                 '<td>' + safeText(r.nama_bengkel) + '</td>' +
+                '<td><div style="display:flex;gap:6px"><button class="btn btn-secondary btn-sm" type="button" data-edit-riwayat="' + escapeHtml(r.id_riwayat_servis) + '">Edit</button><button class="btn btn-danger btn-sm" type="button" data-delete-riwayat="' + escapeHtml(r.id_riwayat_servis) + '">Hapus</button></div></td>' +
                 '</tr>'
             );
         });
-                terapkanPencarianGlobal();
+        terapkanPencarianGlobal();
     }
 
     /* ============================================================
@@ -942,7 +1033,13 @@
     var modalTambahRiwayat = el('modalTambahRiwayat');
 
     function bukaModalRiwayat() {
-        if (modalTambahRiwayat) modalTambahRiwayat.classList.add('is-open');
+        if (modalTambahRiwayat) {
+            if (!el('rwIdRiwayat').value) {
+                el('modalRiwayatTitle').textContent = 'Tambah Riwayat Servis';
+                el('btnSimpanRiwayat').textContent = 'Simpan';
+            }
+            modalTambahRiwayat.classList.add('is-open');
+        }
     }
 
     function tutupModalRiwayat() {
@@ -962,10 +1059,63 @@
     var btnBatalRiwayat = el('btnBatalRiwayat');
     if (btnBatalRiwayat) btnBatalRiwayat.addEventListener('click', tutupModalRiwayat);
 
+    var riwayatBody = el('riwayatBody');
+    if (riwayatBody) riwayatBody.addEventListener('click', function (event) {
+        var editButton = event.target.closest('[data-edit-riwayat]');
+        var deleteButton = event.target.closest('[data-delete-riwayat]');
+        if (editButton) {
+            var idEdit = Number(editButton.getAttribute('data-edit-riwayat'));
+            var riwayat = daftarRiwayat.find(function (item) {
+                return Number(item.id_riwayat_servis) === idEdit;
+            });
+            if (!riwayat) {
+                showToast('Data riwayat servis tidak ditemukan. Muat ulang daftar.', 'error');
+                return;
+            }
+            el('rwIdRiwayat').value = idEdit;
+            el('rwIdMobil').value = riwayat.id_mobil || '';
+            el('rwTanggal').value = String(riwayat.tanggal_servis || '').slice(0, 10);
+            el('rwDeskripsi').value = riwayat.deskripsi_servis || '';
+            el('rwBiaya').value = riwayat.biaya_servis || 0;
+            el('rwBengkel').value = riwayat.nama_bengkel || '';
+            el('modalRiwayatTitle').textContent = 'Edit Riwayat Servis #' + idEdit;
+            el('btnSimpanRiwayat').textContent = 'Simpan Perubahan';
+            bukaModalRiwayat();
+        }
+        if (deleteButton) hapusRiwayat(Number(deleteButton.getAttribute('data-delete-riwayat')), deleteButton);
+    });
+
+    function hapusRiwayat(idRiwayat, button) {
+        if (!idRiwayat || !window.confirm('Hapus riwayat servis #' + idRiwayat + '?')) return;
+        button.disabled = true;
+        button.textContent = 'Menghapus…';
+        fetch(API + 'riwayat_servis.php?id_riwayat_servis=' + encodeURIComponent(idRiwayat), {
+            method: 'DELETE',
+            credentials: 'same-origin'
+        }).then(function (response) {
+            return response.json().then(function (result) {
+                if (!response.ok || !result.status) throw new Error(result.pesan || 'Riwayat servis gagal dihapus.');
+                daftarRiwayat = daftarRiwayat.filter(function (item) {
+                    return Number(item.id_riwayat_servis) !== idRiwayat;
+                });
+                renderRiwayat(daftarRiwayat);
+                showToast(result.pesan || 'Riwayat servis berhasil dihapus.', 'success');
+                loadRiwayat();
+            });
+        }).catch(function (error) {
+            showToast(error.message || 'Koneksi gagal.', 'error');
+        }).finally(function () {
+            button.disabled = false;
+            button.textContent = 'Hapus';
+        });
+    }
+
     var formTambahRiwayat = el('formTambahRiwayat');
     if (formTambahRiwayat) {
         formTambahRiwayat.addEventListener('submit', function (e) {
             e.preventDefault();
+            if (!formTambahRiwayat.reportValidity()) return;
+            var idRiwayat = Number(el('rwIdRiwayat').value);
             var payload = {
                 id_mobil:         Number(el('rwIdMobil').value),
                 tanggal_servis:   el('rwTanggal').value,
@@ -974,24 +1124,92 @@
                 nama_bengkel:     el('rwBengkel').value
             };
 
+            if (idRiwayat) {
+                payload.id_riwayat_servis = idRiwayat;
+            }
+            var submitButton = el('btnSimpanRiwayat');
+            submitButton.disabled = true;
             fetch(API + 'riwayat_servis.php', {
-                method: 'POST',
+                method: idRiwayat ? 'PUT' : 'POST',
+                credentials: 'same-origin',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload)
             })
-                .then(function (r) { return r.json(); })
-                .then(function (res) {
-                    if (res.status) {
-                        showToast('Riwayat servis berhasil ditambahkan.', 'success');
+                .then(function (response) {
+                    return response.json().then(function (res) {
+                        if (!response.ok || !res.status) throw new Error(res.pesan || 'Riwayat servis gagal disimpan.');
+                        showToast(res.pesan || (idRiwayat ? 'Riwayat servis berhasil diperbarui.' : 'Riwayat servis berhasil ditambahkan.'), 'success');
                         tutupModalRiwayat();
                         loadRiwayat();
-                    } else {
-                        showToast(res.pesan || 'Gagal menambahkan riwayat servis.', 'error');
-                    }
+                    });
                 })
-                .catch(function () { showToast('Koneksi gagal.', 'error'); });
+                .catch(function (error) { showToast(error.message || 'Koneksi gagal.', 'error'); })
+                .finally(function () { submitButton.disabled = false; });
         });
     }
+
+    /* ============================================================
+       TAMBAH MOBIL
+       ============================================================ */
+    var modalTambahMobil = el('modalTambahMobil');
+    var formTambahMobil = el('formTambahMobil');
+
+    function tutupTambahMobil() {
+        if (modalTambahMobil) modalTambahMobil.classList.remove('is-open');
+        if (formTambahMobil) formTambahMobil.reset();
+        if (el('tambahMobilMessage')) el('tambahMobilMessage').textContent = '';
+    }
+
+    var btnTambahMobil = el('btnTambahMobil');
+    if (btnTambahMobil) btnTambahMobil.addEventListener('click', function () {
+        if (modalTambahMobil) modalTambahMobil.classList.add('is-open');
+        if (formTambahMobil) formTambahMobil.elements.merek.focus();
+    });
+
+    [el('closeTambahMobil'), el('cancelTambahMobil')].forEach(function (button) {
+        if (button) button.addEventListener('click', tutupTambahMobil);
+    });
+    if (modalTambahMobil) modalTambahMobil.addEventListener('click', function (event) {
+        if (event.target === modalTambahMobil) tutupTambahMobil();
+    });
+
+    if (formTambahMobil) formTambahMobil.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (!formTambahMobil.reportValidity()) return;
+
+        var payload = {};
+        Array.prototype.forEach.call(formTambahMobil.elements, function (field) {
+            if (!field.name) return;
+            if (field.type === 'number') {
+                payload[field.name] = field.value === '' ? null : Number(field.value);
+            } else {
+                payload[field.name] = field.value.trim();
+            }
+        });
+        var button = el('saveTambahMobil');
+        var message = el('tambahMobilMessage');
+        button.disabled = true;
+        message.textContent = 'Menyimpan unit…';
+        fetch(API + 'mobil.php', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(function (response) {
+            return response.json().then(function (result) {
+                if (!response.ok || !result.status) throw new Error(result.pesan || 'Mobil gagal ditambahkan.');
+                showToast(result.pesan || 'Mobil berhasil ditambahkan.', 'success');
+                tutupTambahMobil();
+                loadMobil();
+                loadDashboard();
+            });
+        }).catch(function (error) {
+            message.textContent = error.message || 'Koneksi gagal.';
+            showToast(error.message || 'Koneksi gagal.', 'error');
+        }).finally(function () {
+            button.disabled = false;
+        });
+    });
 
     /* ============================================================
        EDIT MOBIL
@@ -1055,6 +1273,7 @@
                 showToast(result.pesan, 'success');
                 tutupEditMobil();
                 loadMobil();
+                loadDashboard();
             });
         }).catch(function (error) {
             if (editMobilMessage) editMobilMessage.textContent = error.message || 'Koneksi gagal.';
@@ -1078,16 +1297,34 @@
     /* ============================================================
        LOGOUT
        ============================================================ */
-    var btnLogout = el('btnLogout');
-    if (btnLogout) {
-        btnLogout.addEventListener('click', function () {
-            fetch(new URL('../backend/api/logout.php', window.location.href).href, {
-                method: 'POST',
-                credentials: 'same-origin'
-            }).finally(function () {
-                window.location.href = 'login.xhtml';
-            });
-        });
+    function renderSidebarUser(user) {
+        user = user || {};
+        var name = String(user.nama_lengkap || user.username || 'Nama tidak tersedia');
+        var username = el('sidebarUsername');
+        var role = el('sidebarRole');
+        var avatar = el('sidebarAvatar');
+        if (username) username.textContent = name;
+        if (role) role.textContent = String(user.role || 'admin').toLowerCase() === 'admin' ? 'Administrator' : (user.role || 'Pengguna');
+        if (avatar) avatar.textContent = name.trim().split(/\s+/).slice(0, 2).map(function (part) {
+            return part.charAt(0).toUpperCase();
+        }).join('') || '—';
+    }
+
+    document.addEventListener('cariez:authenticated', function (event) {
+        renderSidebarUser(event.detail);
+    });
+    document.addEventListener('cariez:auth-error', function (event) {
+        var message = event.detail && event.detail.message || 'Data akun tidak dapat dimuat.';
+        if (el('sidebarUsername')) el('sidebarUsername').textContent = message;
+        if (el('sidebarRole')) el('sidebarRole').textContent = 'Sesi tidak tersedia';
+        if (el('sidebarAvatar')) el('sidebarAvatar').textContent = '—';
+    });
+    if (window.cariezAuthenticatedUser) renderSidebarUser(window.cariezAuthenticatedUser);
+    else if (document.documentElement.classList.contains('auth-error')) {
+        var authError = document.getElementById('authGuardMessage');
+        document.dispatchEvent(new CustomEvent('cariez:auth-error', {
+            detail: { message: authError ? authError.textContent : 'Data akun tidak dapat dimuat.' }
+        }));
     }
 
     /* ---- INIT ---- */

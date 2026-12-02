@@ -54,6 +54,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    min-width: 0;
     gap: 16px;
 }
 
@@ -139,10 +140,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid #d9d9d9;
-    border-radius: 8px;
-    background: #fff;
-    color: #171717;
+    border: 1px solid var(--ui-line, #e5e7eb);
+    border-radius: var(--ui-radius-sm, 8px);
+    background: var(--ui-surface, #fff);
+    color: var(--ui-ink, #1b1d21);
     padding: 10px 16px;
     font: inherit;
     font-weight: 600;
@@ -156,8 +157,8 @@
 }
 
 .history-card {
-    border: 1px solid #e4e4e4;
-    border-radius: 14px;
+    border: 1px solid var(--ui-line, #e5e7eb);
+    border-radius: var(--ui-radius-md, 12px);
     padding: 20px;
     background: #fff;
 }
@@ -169,11 +170,12 @@
 .history-card__title h3 {
     margin: 0 0 5px;
     font-size: 1.1rem;
+    overflow-wrap: anywhere;
 }
 
 .history-card__title p,
 .history-muted {
-    color: #737373;
+    color: var(--ui-muted, #68707a);
     font-size: .9rem;
 }
 
@@ -181,8 +183,8 @@
     display: inline-flex;
     border-radius: 999px;
     padding: 5px 10px;
-    background: #f2f2f2;
-    color: #3d3d3d;
+    background: var(--ui-canvas, #f6f7f8);
+    color: var(--ui-ink, #1b1d21);
     font-size: .82rem;
     font-weight: 700;
     white-space: nowrap;
@@ -194,7 +196,7 @@
     gap: 12px 26px;
     padding: 16px 0;
     margin-top: 12px;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid var(--ui-line, #e5e7eb);
     font-weight: 600;
 }
 
@@ -207,24 +209,36 @@
 }
 
 .history-row {
+    flex-wrap: wrap;
     padding: 8px 0;
-    border-top: 1px solid #f0f0f0;
+    border-top: 1px solid var(--ui-line, #e5e7eb);
     font-size: .92rem;
+}
+
+.history-row > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .history-order-link {
     margin-top: 12px;
-    background: #171717;
-    border-color: #171717;
+    background: var(--ui-ink, #1b1d21);
+    border-color: var(--ui-ink, #1b1d21);
     color: #fff;
 }
 
 .history-empty {
     padding: 36px 20px;
-    border: 1px dashed #ccc;
-    border-radius: 12px;
+    border: 1px dashed var(--ui-line, #e5e7eb);
+    border-radius: var(--ui-radius-md, 12px);
     text-align: center;
-    color: #666;
+    color: var(--ui-muted, #68707a);
+}
+
+.history-empty--error {
+    border-color: #e7b6b3;
+    background: #fff8f7;
+    color: #8d2923;
 }
 
 @media (max-width: 900px) {
