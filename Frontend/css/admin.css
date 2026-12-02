@@ -630,8 +630,14 @@ tbody td {
 .modal--edit-mobil { max-width: 760px; }
 .edit-mobil-name { margin: 0 0 14px; color: var(--text-secondary); font-weight: 700; }
 .edit-mobil-message { min-height: 1.3em; color: var(--text-secondary); }
-.transaction-status-actions { display: flex; align-items: center; gap: 6px; min-width: 190px; }
+.table-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.transaction-status-actions { display: flex; align-items: center; gap: 6px; min-width: 190px; flex-wrap: wrap; }
 .transaction-status-actions select { min-width: 105px; }
+
+.btn:disabled {
+    opacity: .6;
+    cursor: wait;
+}
 
 .modal__header {
     display: flex;
