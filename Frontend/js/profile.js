@@ -2,9 +2,11 @@
     'use strict';
     var api = new URL('../backend/api/profile.php', window.location.href).href;
     var form = document.getElementById('profileForm');
+    var profileView = document.getElementById('profileView');
     var message = document.getElementById('profileMessage');
     var editButton = document.getElementById('editProfileButton');
     var cancelButton = document.getElementById('cancelProfileEdit');
+    var backButton = document.getElementById('backToProfile');
     var loadedProfile = null;
 
     function setMessage(text, isError) {
@@ -12,6 +14,19 @@
         message.textContent = text;
         message.classList.toggle('is-error', !!isError);
         message.classList.toggle('is-success', !isError);
+    }
+    function showProfile() {
+        if (form) form.hidden = true;
+        if (profileView) profileView.hidden = false;
+        if (editButton) editButton.setAttribute('aria-expanded', 'false');
+    }
+    function showEditor() {
+        if (!form) return;
+        if (profileView) profileView.hidden = true;
+        form.hidden = false;
+        if (editButton) editButton.setAttribute('aria-expanded', 'true');
+        setMessage('', false);
+        if (loadedProfile) form.elements.nama_lengkap.focus();
     }
     function fill(profile) {
         loadedProfile = profile;
@@ -58,17 +73,19 @@
             setMessage('Menyimpan perubahan…', false);
             window.AuthGuard.fetch(api, { method: 'PUT', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
                 .then(function (response) { return response.json().then(function (result) { if (!response.ok || !result.status) throw new Error(result.pesan || 'Profil gagal disimpan.'); return result; }); })
-                .then(function (result) { fill(result.data); setMessage(result.pesan, false); form.hidden = true; editButton.setAttribute('aria-expanded', 'false'); })
+                .then(function (result) { fill(result.data); showProfile(); setMessage(result.pesan, false); })
                 .catch(function (error) { setMessage(error.message || 'Koneksi gagal.', true); })
                 .finally(function () { if (submit) submit.disabled = false; });
         });
     }
-    if (editButton && form) editButton.addEventListener('click', function () {
-        form.hidden = !form.hidden;
-        editButton.setAttribute('aria-expanded', form.hidden ? 'false' : 'true');
-        if (!form.hidden && loadedProfile) form.elements.nama_lengkap.focus();
-    });
-    if (cancelButton && form) cancelButton.addEventListener('click', function () { if (loadedProfile) fill(loadedProfile); form.hidden = true; editButton.setAttribute('aria-expanded', 'false'); setMessage('', false); });
+    if (editButton) editButton.addEventListener('click', showEditor);
+    function cancelEdit() {
+        if (loadedProfile) fill(loadedProfile);
+        showProfile();
+        setMessage('', false);
+    }
+    if (cancelButton) cancelButton.addEventListener('click', cancelEdit);
+    if (backButton) backButton.addEventListener('click', cancelEdit);
     document.addEventListener('cariez:authenticated', function (event) {
         if (event.detail) {
             fill(event.detail);

@@ -11,10 +11,10 @@
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/profile.css" />
     <link rel="stylesheet" href="css/ui-polish.css" />
-    <style type="text/css">html.auth-pending body { visibility: hidden; } .profile-edit-form[hidden] { display: none; } .profile-message { min-height: 1.4em; } .profile-message.is-error { color: #b42318; } .profile-message.is-success { color: #16794b; }</style>
+    <style type="text/css">html.auth-pending body { visibility: hidden; }</style>
     <script src="js/authGuard.js?v=logout-20261202" defer="defer"></script>
     <script src="js/main.js" defer="defer"></script>
-    <script src="js/profile.js?v=logout-20261202" defer="defer"></script>
+    <script src="js/profile.js?v=profile-edit-20261203" defer="defer"></script>
 </head>
 
 <body>
@@ -82,39 +82,48 @@
                 </aside>
 
                 <section class="profile-panel" id="profil" aria-labelledby="profile-panel-title">
-                    <h2 class="panel-title" id="profile-panel-title">Profil Saya</h2>
+                    <div id="profileView">
+                        <h2 class="panel-title" id="profile-panel-title">Profil Saya</h2>
 
-                    <section class="identity-card" aria-label="Ringkasan profil">
-                        <div class="identity-user">
-                            <div class="avatar" id="profileAvatar" aria-hidden="true">…</div>
-                            <div class="identity-copy">
-                                <div class="identity-name">
-                                    <strong id="profileDisplayName">Memuat profil…</strong>
+                        <section class="identity-card" aria-label="Ringkasan profil">
+                            <div class="identity-user">
+                                <div class="avatar" id="profileAvatar" aria-hidden="true">…</div>
+                                <div class="identity-copy">
+                                    <div class="identity-name">
+                                        <strong id="profileDisplayName">Memuat profil…</strong>
+                                    </div>
+                                    <p id="profileDisplayEmail"></p>
+                                    <p id="profileDisplayAddress"></p>
                                 </div>
-                                <p id="profileDisplayEmail"></p>
-                                <p id="profileDisplayAddress"></p>
                             </div>
-                        </div>
-                        <button class="edit-button" id="editProfileButton" type="button" aria-expanded="false" aria-controls="profileForm" aria-label="Edit profil">Edit <span
-                                aria-hidden="true">&#9998;</span></button>
-                    </section>
+                            <button class="edit-button" id="editProfileButton" type="button" disabled="disabled" aria-expanded="false" aria-controls="profileForm" aria-label="Edit profil">Edit <span
+                                    aria-hidden="true">&#9998;</span></button>
+                        </section>
 
-                    <p class="profile-message" id="profileMessage" role="status" aria-live="polite"></p>
-                    <form class="details-card profile-edit-form" id="profileForm" action="../backend/api/profile.php" method="post" hidden="hidden">
-                        <h3>Ubah Informasi Profil</h3>
+                        <section class="details-card" id="informasi-pribadi" aria-labelledby="personal-heading">
+                            <div class="card-heading"><h3 id="personal-heading">Informasi Pribadi</h3></div>
+                            <p>Perbarui nama, email, nomor telepon, dan alamat dari tombol Edit profil.</p>
+                        </section>
+                    </div>
+
+                    <form class="profile-edit-form" id="profileForm" action="../backend/api/profile.php" method="post" hidden="hidden">
+                        <button class="profile-back" id="backToProfile" type="button">
+                            <span aria-hidden="true">&#8592;</span> Kembali ke Profil Saya
+                        </button>
+                        <h2 class="profile-edit-title">Edit Profil</h2>
+                        <p class="profile-edit-description">Perbarui informasi pribadi yang terhubung dengan akun Anda.</p>
                         <div class="field-grid">
-                            <div class="field"><label for="profileName">Nama Lengkap</label><input id="profileName" name="nama_lengkap" type="text" required="required" maxlength="150" autocomplete="name" /></div>
-                            <div class="field"><label for="profileEmail">Alamat Email</label><input id="profileEmail" name="email" type="email" required="required" maxlength="254" autocomplete="email" /></div>
-                            <div class="field"><label for="profilePhone">Nomor Telepon / WhatsApp</label><input id="profilePhone" name="no_hp" type="tel" required="required" minlength="8" maxlength="20" pattern="[0-9+() .-]{8,20}" autocomplete="tel" /></div>
-                            <div class="field"><label for="profileAddress">Alamat</label><textarea id="profileAddress" name="alamat" rows="3" maxlength="2000" autocomplete="street-address"></textarea></div>
+                            <div class="field"><label for="profileName">Nama lengkap</label><input id="profileName" name="nama_lengkap" type="text" placeholder="Masukkan nama lengkap" required="required" maxlength="150" autocomplete="name" /></div>
+                            <div class="field"><label for="profileEmail">Email</label><input id="profileEmail" name="email" type="email" placeholder="nama@email.com" required="required" maxlength="254" autocomplete="email" /></div>
+                            <div class="field field--full"><label for="profilePhone">Nomor telepon</label><input id="profilePhone" name="no_hp" type="tel" placeholder="Contoh: 0812 3456 7890" required="required" minlength="8" maxlength="20" pattern="[0-9+() .-]{8,20}" autocomplete="tel" /></div>
+                            <div class="field field--full"><label for="profileAddress">Alamat</label><textarea id="profileAddress" name="alamat" rows="3" placeholder="Masukkan alamat lengkap" maxlength="2000" autocomplete="street-address"></textarea></div>
                         </div>
-                        <div class="profile-edit-actions"><button class="security-button" type="submit">Simpan Profil</button><button class="edit-button" id="cancelProfileEdit" type="button">Batal</button></div>
+                        <div class="profile-edit-actions">
+                            <button class="profile-cancel" id="cancelProfileEdit" type="button">Batal</button>
+                            <button class="profile-save" type="submit">Simpan Perubahan</button>
+                        </div>
                     </form>
-
-                    <section class="details-card" id="informasi-pribadi" aria-labelledby="personal-heading">
-                        <div class="card-heading"><h3 id="personal-heading">Informasi Pribadi</h3></div>
-                        <p>Perbarui nama, email, nomor telepon, dan alamat dari tombol Edit profil.</p>
-                    </section>
+                    <p class="profile-message" id="profileMessage" role="status" aria-live="polite"></p>
 
                 </section>
             </div>

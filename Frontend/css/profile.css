@@ -513,17 +513,224 @@ input {
     }
 }
 
-.profile-edit-form textarea {
+.profile-message {
+    min-height: 1.4em;
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 8px;
+}
+
+.profile-message.is-error {
+    color: #b42318;
+}
+
+.profile-message.is-success {
+    color: #16794b;
+}
+
+.profile-edit-form[hidden],
+#profileView[hidden] {
+    display: none;
+}
+
+.profile-edit-form {
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+}
+
+.profile-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #607087;
+    font-size: 7px;
+    cursor: pointer;
+}
+
+.profile-edit-title {
+    margin: 10px 0 2px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.profile-edit-description {
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-size: 6px;
+}
+
+.profile-edit-form .field-grid {
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+}
+
+.profile-edit-form .field--full {
+    grid-column: 1 / -1;
+}
+
+.profile-edit-form .field input,
+.profile-edit-form .field textarea {
     width: 100%;
-    min-height: 96px;
-    padding: 12px 14px;
-    border: 1px solid var(--color-border, #e2e2e2);
-    border-radius: 8px;
-    background: var(--color-input, #f6f6f6);
-    color: var(--color-text, #171717);
+    min-width: 0;
+    padding: 5px 7px;
+    border: 1px solid #e8edf4;
+    border-radius: 6px;
+    outline: none;
+    background: #fff;
+    color: var(--ink);
     font: inherit;
+    font-size: 6px;
+}
+
+.profile-edit-form .field input {
+    height: 20px;
+}
+
+.profile-edit-form .field textarea {
+    min-height: 35px;
     resize: vertical;
 }
-.profile-edit-actions { display: flex; align-items: center; gap: 10px; margin-top: 16px; }
-.profile-edit-actions .security-button { border: 0; border-radius: 8px; padding: 11px 16px; background: #171717; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-.profile-edit-actions .security-button:disabled { opacity: .6; cursor: wait; }
+
+.profile-edit-form .field input:focus,
+.profile-edit-form .field textarea:focus {
+    border-color: #f0a91c;
+    box-shadow: 0 0 0 2px rgba(246, 189, 75, .16);
+}
+
+.profile-edit-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+}
+
+.profile-cancel,
+.profile-save {
+    min-height: 19px;
+    padding: 4px 9px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: #fff;
+    color: #48566c;
+    font: inherit;
+    font-size: 6px;
+    cursor: pointer;
+}
+
+.profile-save {
+    border-color: #ffad16;
+    background: #ffad16;
+    color: #222;
+    font-weight: 700;
+}
+
+.profile-save:hover {
+    border-color: #ed9c08;
+    background: #ed9c08;
+}
+
+.profile-save:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+@media (min-width: 760px) {
+    .profile-edit-form {
+        padding: 24px;
+        border-radius: 12px;
+    }
+
+    .profile-back {
+        font-size: 11px;
+    }
+
+    .profile-edit-title {
+        margin-top: 14px;
+        font-size: 20px;
+    }
+
+    .profile-edit-description {
+        margin-bottom: 16px;
+        font-size: 11px;
+    }
+
+    .profile-edit-form .field-grid {
+        gap: 14px;
+        padding-top: 16px;
+    }
+
+    .profile-edit-form .field input,
+    .profile-edit-form .field textarea {
+        padding: 9px 11px;
+        border-radius: 8px;
+        font-size: 11px;
+    }
+
+    .profile-edit-form .field input {
+        height: 38px;
+    }
+
+    .profile-edit-form .field textarea {
+        min-height: 72px;
+    }
+
+    .profile-edit-actions {
+        gap: 10px;
+        margin-top: 18px;
+        padding-top: 16px;
+    }
+
+    .profile-cancel,
+    .profile-save {
+        min-height: 36px;
+        padding: 8px 15px;
+        border-radius: 7px;
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 520px) {
+    .profile-edit-form {
+        padding: 12px;
+    }
+
+    .profile-edit-title {
+        font-size: 16px;
+    }
+
+    .profile-edit-description,
+    .profile-back {
+        font-size: 9px;
+    }
+
+    .profile-edit-form .field-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .profile-edit-form .field label {
+        font-size: 8px;
+    }
+
+    .profile-edit-form .field input,
+    .profile-edit-form .field textarea {
+        font-size: 9px;
+    }
+
+    .profile-cancel,
+    .profile-save {
+        min-height: 28px;
+        font-size: 8px;
+    }
+
+    .profile-message {
+        font-size: 8px;
+    }
+}
