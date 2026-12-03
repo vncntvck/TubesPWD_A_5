@@ -1,5 +1,6 @@
 (function () {
     'use strict';
+    function initializeProfilePage() {
     var api = new URL('../backend/api/profile.php', window.location.href).href;
     var form = document.getElementById('profileForm');
     var profileView = document.getElementById('profileView');
@@ -117,5 +118,12 @@
         setMessage('', false);
     } else if (document.documentElement.classList.contains('auth-error')) {
         showProfileUnavailable(new Error('Profil gagal dimuat. Silakan muat ulang halaman.'));
+    }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeProfilePage, { once: true });
+    } else {
+        initializeProfilePage();
     }
 }());

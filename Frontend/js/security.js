@@ -1,5 +1,6 @@
 (function () {
     'use strict';
+    function initializeSecurityPage() {
     var api = new URL('../backend/api/profile.php', window.location.href).href;
     var form = document.getElementById('passwordForm');
     var message = document.getElementById('passwordMessage');
@@ -65,5 +66,12 @@
             message.textContent = 'Data akun tidak dapat dimuat.';
             message.className = 'security-status is-error is-load-error';
         }
+    }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializeSecurityPage, { once: true });
+    } else {
+        initializeSecurityPage();
     }
 }());
