@@ -38,6 +38,12 @@ if ($method === 'GET') {
     if (!$query->execute()) profileRespons(false, 'Profil gagal dimuat.', null, 500);
     $profile = $query->get_result()->fetch_assoc();
     if (!$profile) profileRespons(false, 'Akun tidak ditemukan.', null, 404);
+    $_SESSION['username'] = (string) $profile['username'];
+    $_SESSION['nama_lengkap'] = (string) $profile['nama_lengkap'];
+    $_SESSION['email'] = (string) $profile['email'];
+    $_SESSION['no_tlp'] = (string) ($profile['no_hp'] ?? '');
+    $_SESSION['alamat'] = (string) $profile['alamat'];
+    $_SESSION['role'] = (string) $profile['role'];
     profileRespons(true, 'Profil berhasil dimuat.', $profile);
 }
 
@@ -60,8 +66,15 @@ if (strlen($alamat) > 2000) profileRespons(false, 'Alamat maksimal 2000 karakter
 $passwordLama = $input['password_lama'] ?? '';
 $passwordBaru = $input['password_baru'] ?? '';
 $gantiPassword = $passwordLama !== '' || $passwordBaru !== '';
-if ($gantiPassword && (!is_string($passwordLama) || !is_string($passwordBaru) || strlen($passwordBaru) < 8 || strlen($passwordBaru) > 72)) {
-    profileRespons(false, 'Password baru harus 8–72 karakter dan password lama wajib diisi.', null, 400);
+if ($gantiPassword && (
+    !is_string($passwordLama) ||
+    !is_string($passwordBaru) ||
+    strlen($passwordBaru) < 8 ||
+    strlen($passwordBaru) > 72 ||
+    preg_match('/[A-Za-z]/', $passwordBaru) !== 1 ||
+    preg_match('/[0-9]/', $passwordBaru) !== 1
+)) {
+    profileRespons(false, 'Password baru harus 8–72 karakter, mengandung huruf dan angka, serta password lama wajib diisi.', null, 400);
 }
 
 if (!$koneksi->begin_transaction()) profileRespons(false, 'Pembaruan profil gagal dimulai.', null, 500);
@@ -96,6 +109,10 @@ if (!$update->execute()) {
     profileRespons(false, $koneksi->errno === 1062 ? 'Email sudah digunakan akun lain.' : 'Profil gagal disimpan.', null, $koneksi->errno === 1062 ? 409 : 500);
 }
 if (!$koneksi->commit()) { $koneksi->rollback(); profileRespons(false, 'Pembaruan profil gagal disimpan.', null, 500); }
+$_SESSION['nama_lengkap'] = $nama;
+$_SESSION['email'] = $email;
+$_SESSION['no_tlp'] = $noHp;
+$_SESSION['alamat'] = $alamat;
 profileRespons(true, $gantiPassword ? 'Profil dan password berhasil diperbarui.' : 'Profil berhasil diperbarui.', [
     'id_pengguna' => $idPengguna, 'nama_lengkap' => $nama, 'email' => $email,
     'no_hp' => $noHp, 'alamat' => $alamat, 'role' => $_SESSION['role'] ?? 'user'

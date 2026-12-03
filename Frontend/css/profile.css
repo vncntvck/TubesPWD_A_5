@@ -222,6 +222,31 @@ input {
     padding: 10px;
 }
 
+.profile-details {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 18px;
+}
+
+.profile-detail {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.profile-detail span {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.profile-detail strong {
+    overflow-wrap: anywhere;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+}
+
 .card-heading {
     display: flex;
     align-items: center;
@@ -513,6 +538,26 @@ input {
     }
 }
 
+@media (max-width: 520px) {
+    .profile-layout {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .settings-nav {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .profile-panel {
+        padding: 16px;
+    }
+
+    .profile-details {
+        grid-template-columns: 1fr;
+    }
+}
+
 .profile-message {
     min-height: 1.4em;
     margin: 8px 0 0;
@@ -640,6 +685,108 @@ input {
 .profile-save:disabled {
     opacity: .6;
     cursor: wait;
+}
+
+@media (max-width: 759px) {
+    .profile-page {
+        padding: 22px 18px 36px;
+    }
+
+    .page-header h1 {
+        font-size: 23px;
+    }
+
+    .page-header p {
+        font-size: 13px;
+    }
+
+    .profile-layout {
+        grid-template-columns: 190px minmax(0, 1fr);
+        gap: 16px;
+    }
+
+    .settings-sidebar {
+        padding: 10px;
+    }
+
+    .nav-link {
+        min-height: 36px;
+        padding: 8px 10px;
+        font-size: 12px;
+    }
+
+    .profile-panel {
+        padding: 20px;
+    }
+
+    .panel-title {
+        font-size: 18px;
+    }
+
+    .identity-card {
+        min-height: 72px;
+    }
+
+    .identity-name strong {
+        font-size: 13px;
+    }
+
+    .identity-copy p {
+        font-size: 11px;
+    }
+
+    .card-heading h3 {
+        font-size: 13px;
+    }
+
+    .profile-detail span {
+        font-size: 12px;
+    }
+
+    .profile-detail strong {
+        font-size: 14px;
+    }
+
+    .profile-message {
+        font-size: 12px;
+    }
+
+    .profile-edit-form {
+        padding: 18px;
+    }
+
+    .profile-back,
+    .profile-edit-description {
+        font-size: 12px;
+    }
+
+    .profile-edit-title {
+        font-size: 19px;
+    }
+
+    .profile-edit-form .field label {
+        font-size: 12px;
+    }
+
+    .profile-edit-form .field input,
+    .profile-edit-form .field textarea {
+        font-size: 14px;
+    }
+
+    .profile-edit-form .field input {
+        height: 40px;
+    }
+
+    .profile-edit-form .field textarea {
+        min-height: 72px;
+    }
+
+    .profile-cancel,
+    .profile-save {
+        min-height: 36px;
+        padding: 8px 14px;
+        font-size: 12px;
+    }
 }
 
 @media (min-width: 760px) {

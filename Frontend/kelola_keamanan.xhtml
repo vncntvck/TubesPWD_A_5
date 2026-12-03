@@ -12,10 +12,10 @@
     <link rel="stylesheet" href="css/profile.css" />
     <link rel="stylesheet" href="css/keamanan.css" />
     <link rel="stylesheet" href="css/ui-polish.css" />
-    <style type="text/css">html.auth-pending body { visibility: hidden; } .form-message.is-error { color: #b42318; } .form-message.is-success { color: #16794b; }</style>
+    <style type="text/css">html.auth-pending body { visibility: hidden; }</style>
     <script src="js/authGuard.js?v=logout-20261202" defer="defer"></script>
     <script src="js/main.js" defer="defer"></script>
-    <script src="js/security.js?v=logout-20261202" defer="defer"></script>
+    <script src="js/security.js?v=security-profile-20261203" defer="defer"></script>
 </head>
 
 <body>
@@ -117,30 +117,6 @@
                             <button class="security-button" type="submit">Simpan kata sandi baru</button>
                         </div>
                         </form>
-                    </section>
-
-                    <section class="security-card" aria-labelledby="two-factor-title">
-                        <div class="security-card__heading">
-                            <h3 id="two-factor-title">Autentikasi Dua Langkah (2FA)</h3>
-                            <p>Segera Hadir — verifikasi OTP belum tersedia.</p>
-                        </div>
-                        <div class="two-factor-row">
-                            <span class="security-icon" aria-hidden="true">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-                                    <path d="M12 3 19 6v5c0 4.7-3 8-7 10-4-2-7-5.3-7-10V6l7-3z" />
-                                    <path d="m9 12 2 2 4-4" />
-                                </svg>
-                            </span>
-                            <span class="two-factor-copy">
-                                <strong>Autentikasi dua langkah</strong>
-                                <p>Verifikasi kode OTP saat login di perangkat baru.</p>
-                            </span>
-                            <label class="toggle-switch">
-                                <input type="checkbox" name="two-factor" disabled="disabled" />
-                                <span class="toggle-switch__track"></span>
-                                <span class="visually-hidden">Aktifkan autentikasi dua langkah</span>
-                            </label>
-                        </div>
                     </section>
 
                     <section class="security-card" aria-labelledby="sessions-title">
