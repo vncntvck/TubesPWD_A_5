@@ -4,6 +4,7 @@
     var path = window.location.pathname.toLowerCase();
     var protectedPages = {
         '/profile.xhtml': 'user',
+        '/edit_profile.xhtml': 'user',
         '/kelola_keamanan.xhtml': 'user',
         '/riwayat_pembelian.xhtml': 'user',
         '/data_pembayaran.xhtml': 'user',
@@ -145,7 +146,7 @@
         .then(function (result) {
             if (!result || redirecting) return;
             if (!result.status || !result.data) throw new Error(result.pesan || 'Sesi tidak valid.');
-            if (path.endsWith('/profile.xhtml') && result.data.role === 'admin') {
+            if ((path.endsWith('/profile.xhtml') || path.endsWith('/edit_profile.xhtml')) && result.data.role === 'admin') {
                 window.location.replace('admin.xhtml');
                 return;
             }

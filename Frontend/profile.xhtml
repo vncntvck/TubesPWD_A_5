@@ -7,14 +7,14 @@
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" />
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" />
     <link rel="stylesheet" href="css/style.css" />
-    <link rel="stylesheet" href="css/profile.css" />
+    <link rel="stylesheet" href="css/profile.css?v=edit-layout-20261203" />
     <link rel="stylesheet" href="css/ui-polish.css" />
-    <style type="text/css">html.auth-pending body { visibility: hidden; }</style>
+    <style type="text/css">html.auth-pending body { visibility: hidden; } body { font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif; }</style>
     <script src="js/authGuard.js?v=logout-20261202" defer="defer"></script>
     <script src="js/main.js" defer="defer"></script>
-    <script src="js/profile.js?v=profile-edit-20261203" defer="defer"></script>
+    <script src="js/profile.js?v=profile-page-20261203" defer="defer"></script>
 </head>
 
 <body>
@@ -93,11 +93,12 @@
                                         <strong id="profileDisplayName">Memuat profil…</strong>
                                     </div>
                                     <p id="profileDisplayEmail"></p>
+                                    <p id="profileDisplayPhone"></p>
                                     <p id="profileDisplayAddress"></p>
                                 </div>
                             </div>
-                            <button class="edit-button" id="editProfileButton" type="button" disabled="disabled" aria-expanded="false" aria-controls="profileForm" aria-label="Edit profil">Edit <span
-                                    aria-hidden="true">&#9998;</span></button>
+                            <a class="edit-button" href="edit_profile.xhtml" aria-label="Edit profil">Edit <span
+                                    aria-hidden="true">&#9998;</span></a>
                         </section>
 
                         <section class="details-card" id="informasi-pribadi" aria-labelledby="personal-heading">
@@ -106,23 +107,6 @@
                         </section>
                     </div>
 
-                    <form class="profile-edit-form" id="profileForm" action="../backend/api/profile.php" method="post" hidden="hidden">
-                        <button class="profile-back" id="backToProfile" type="button">
-                            <span aria-hidden="true">&#8592;</span> Kembali ke Profil Saya
-                        </button>
-                        <h2 class="profile-edit-title">Edit Profil</h2>
-                        <p class="profile-edit-description">Perbarui informasi pribadi yang terhubung dengan akun Anda.</p>
-                        <div class="field-grid">
-                            <div class="field"><label for="profileName">Nama lengkap</label><input id="profileName" name="nama_lengkap" type="text" placeholder="Masukkan nama lengkap" required="required" maxlength="150" autocomplete="name" /></div>
-                            <div class="field"><label for="profileEmail">Email</label><input id="profileEmail" name="email" type="email" placeholder="nama@email.com" required="required" maxlength="254" autocomplete="email" /></div>
-                            <div class="field field--full"><label for="profilePhone">Nomor telepon</label><input id="profilePhone" name="no_hp" type="tel" placeholder="Contoh: 0812 3456 7890" required="required" minlength="8" maxlength="20" pattern="[0-9+() .-]{8,20}" autocomplete="tel" /></div>
-                            <div class="field field--full"><label for="profileAddress">Alamat</label><textarea id="profileAddress" name="alamat" rows="3" placeholder="Masukkan alamat lengkap" maxlength="2000" autocomplete="street-address"></textarea></div>
-                        </div>
-                        <div class="profile-edit-actions">
-                            <button class="profile-cancel" id="cancelProfileEdit" type="button">Batal</button>
-                            <button class="profile-save" type="submit">Simpan Perubahan</button>
-                        </div>
-                    </form>
                     <p class="profile-message" id="profileMessage" role="status" aria-live="polite"></p>
 
                 </section>

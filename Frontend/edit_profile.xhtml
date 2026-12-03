@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN"
+"http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="id" lang="id">
+<head>
+    <title>Edit Profil | CARIEZ</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/profile.css?v=edit-layout-20261203" />
+    <link rel="stylesheet" href="css/ui-polish.css" />
+    <style type="text/css">html.auth-pending body { visibility: hidden; } body { font-family: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif; }</style>
+    <script src="js/authGuard.js?v=logout-20261202" defer="defer"></script>
+    <script src="js/main.js" defer="defer"></script>
+    <script src="js/editProfile.js?v=edit-profile-20261203" defer="defer"></script>
+</head>
+
+<body>
+    <header class="navbar" id="navbar">
+        <a href="index.xhtml" class="nav__logo">
+            <img src="Img/logo/Logo CARIEZ.png" alt="CARIEZ" />
+        </a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Buka menu">&#9776;</button>
+        <nav class="nav-menu" id="navMenu">
+            <a href="catalog.xhtml">KOLEKSI MOBIL</a>
+            <a href="simulasiKredit.xhtml">SIMULASI KREDIT</a>
+            <a href="aboutUs.xhtml">ABOUT US</a>
+        </nav>
+        <div class="nav-actions">
+            <form class="nav-search" id="navSearch" action="catalog.xhtml" method="get" role="search">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                </svg>
+                <label class="visually-hidden" for="navSearchInput">Cari mobil</label>
+                <input type="search" id="navSearchInput" name="q" placeholder="Cari mobil..." autocomplete="off" />
+                <button type="submit" class="nav-search__submit" aria-label="Cari mobil">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                </button>
+            </form>
+            <a href="profile.xhtml" class="nav-action nav-login" aria-label="Profil akun" title="Profil akun">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M5 21a7 7 0 0 1 14 0" />
+                </svg>
+            </a>
+        </div>
+    </header>
+
+    <main>
+        <div class="profile-page">
+            <header class="page-header">
+                <h1>Pengaturan Profil</h1>
+                <p>Kelola informasi akun dan preferensi CARIEZ Anda</p>
+            </header>
+
+            <div class="profile-layout">
+                <aside class="settings-sidebar" aria-label="Navigasi pengaturan profil">
+                    <nav class="settings-nav">
+                        <a href="profile.xhtml" class="nav-link nav-link--active" aria-current="page">
+                            <svg class="settings-nav__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4" /><path d="M5 21a7 7 0 0 1 14 0" /></svg>
+                            <span>Profil</span>
+                        </a>
+                        <a href="riwayat_pembelian.xhtml" class="nav-link">
+                            <svg class="settings-nav__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" /><path d="M9 8h6M9 12h6M9 16h4" /></svg>
+                            <span>Riwayat Pembelian</span>
+                        </a>
+                        <a href="kelola_keamanan.xhtml" class="nav-link">
+                            <svg class="settings-nav__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 19 6v5c0 5-3 8-7 10-4-2-7-5-7-10V6z" /><path d="m9 12 2 2 4-4" /></svg>
+                            <span>Keamanan &amp; Autentikasi</span>
+                        </a>
+                        <a href="#logout" class="nav-link nav-link--danger" id="userLogoutLink">
+                            <svg class="settings-nav__icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 17 5-5-5-5M15 12H3" /><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7" /></svg>
+                            <span>Keluar Akun</span>
+                        </a>
+                    </nav>
+                </aside>
+
+                <section class="profile-panel profile-edit-panel" aria-labelledby="edit-profile-title">
+                    <form class="profile-edit-form" id="profileForm" action="../backend/api/profile.php" method="post">
+                        <button class="profile-back" id="backToProfile" type="button">
+                            <span aria-hidden="true">&#8592;</span> Kembali ke Profil Saya
+                        </button>
+                        <h2 class="profile-edit-title" id="edit-profile-title">Edit Profil</h2>
+                        <p class="profile-edit-description">Perbarui informasi pribadi yang terhubung dengan akun Anda.</p>
+                        <fieldset class="profile-edit-fields" id="profileFields" disabled="disabled">
+                            <div class="field-grid">
+                                <div class="field">
+                                    <label for="profileName">Nama lengkap</label>
+                                    <input id="profileName" name="nama_lengkap" type="text" placeholder="Masukkan nama lengkap" required="required" maxlength="150" autocomplete="name" />
+                                </div>
+                                <div class="field">
+                                    <label for="profileEmail">Email</label>
+                                    <input id="profileEmail" name="email" type="email" placeholder="nama@email.com" required="required" maxlength="254" autocomplete="email" />
+                                </div>
+                                <div class="field">
+                                    <label for="profilePhone">Nomor telepon</label>
+                                    <input id="profilePhone" name="no_hp" type="tel" placeholder="Contoh: 0812 3456 7890" required="required" minlength="8" maxlength="20" pattern="[0-9+() .-]{8,20}" autocomplete="tel" />
+                                </div>
+                                <div class="field field--full">
+                                    <label for="profileAddress">Alamat</label>
+                                    <textarea id="profileAddress" name="alamat" rows="3" placeholder="Masukkan alamat lengkap" maxlength="2000" autocomplete="street-address"></textarea>
+                                </div>
+                            </div>
+                        </fieldset>
+                        <div class="profile-edit-actions">
+                            <button class="profile-cancel" id="cancelProfileEdit" type="button">Batal</button>
+                            <button class="profile-save" type="submit" disabled="disabled">Simpan Perubahan</button>
+                        </div>
+                        <p class="profile-message" id="profileMessage" role="status" aria-live="polite">Memuat data profil...</p>
+                    </form>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="site-footer__inner">
+            <div class="site-footer__top">
+                <div class="site-footer__brand">
+                    <a href="index.xhtml" class="site-footer__logo"><img src="Img/logo/CARIEZ Logo.png" alt="CARIEZ" /></a>
+                    <p class="site-footer__tagline">Find your drive. Define your character.</p>
+                </div>
+                <section class="site-footer__column" aria-label="Informasi showroom">
+                    <h2>Showroom</h2>
+                    <address>Jl. Arvino Malaya No. 88,<br />Kawasan Singa Hartono,<br />Yogyakarta, Indonesia</address>
+                </section>
+                <section class="site-footer__column" aria-label="Informasi janji temu">
+                    <h2>Buat janji</h2>
+                    <a href="tel:018100000000">0181-0000-0000</a>
+                    <a href="mailto:hi@cariez.com">hi@cariez.com</a>
+                </section>
+            </div>
+            <div class="site-footer__bottom">
+                <p>&#169; <span id="tahun">2026</span> CARIEZ. All rights reserved.</p>
+                <nav class="site-footer__links" aria-label="Tautan footer">
+                    <span class="footer-link-placeholder" aria-disabled="true">Kebijakan (Segera Hadir)</span><span aria-hidden="true">|</span>
+                    <span class="footer-link-placeholder" aria-disabled="true">Syarat (Segera Hadir)</span><span aria-hidden="true">|</span>
+                    <span class="footer-link-placeholder" aria-disabled="true">Showroom</span>
+                </nav>
+            </div>
+        </div>
+    </footer>
+</body>
+</html>
