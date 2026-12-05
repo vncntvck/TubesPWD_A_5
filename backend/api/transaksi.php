@@ -41,7 +41,7 @@ if ($method === 'GET') {
              LEFT JOIN pengguna p ON t.id_pengguna = p.id_pengguna
              WHERE t.id_transaksi = ?'
         );
-        if (!$query) kirimRespons(false, 'Query gagal disiapkan.', null, 500);
+        if (!$query) kirimRespons(false, 'Riwayat transaksi gagal disiapkan. Pastikan backend/migration.sql sudah diterapkan pada database cariez.', null, 500);
         $query->bind_param('i', $id);
     } elseif (($_GET['me'] ?? '') === '1') {
         $query = $koneksi->prepare(
@@ -51,7 +51,7 @@ if ($method === 'GET') {
              WHERE t.id_pengguna = ?
              ORDER BY t.tanggal_transaksi DESC'
         );
-        if (!$query) kirimRespons(false, 'Query gagal disiapkan.', null, 500);
+        if (!$query) kirimRespons(false, 'Riwayat transaksi gagal disiapkan. Pastikan backend/migration.sql sudah diterapkan pada database cariez.', null, 500);
         $query->bind_param('i', $idPenggunaSesi);
     } elseif (!cariezAdalahAdmin()) {
         $idPengguna = $idPenggunaSesi;
@@ -62,14 +62,14 @@ if ($method === 'GET') {
              WHERE t.id_pengguna = ?
              ORDER BY t.tanggal_transaksi DESC'
         );
-        if (!$query) kirimRespons(false, 'Query gagal disiapkan.', null, 500);
+        if (!$query) kirimRespons(false, 'Riwayat transaksi gagal disiapkan. Pastikan backend/migration.sql sudah diterapkan pada database cariez.', null, 500);
         $query->bind_param('i', $idPengguna);
     } elseif (isset($_GET['id_pengguna'])) {
         $idPengguna = (int) $_GET['id_pengguna'];
         $query = $koneksi->prepare(
             'SELECT t.*, m.merek, m.model, m.varian, m.foto_utama FROM transaksi t LEFT JOIN mobil m ON t.id_mobil = m.id_mobil WHERE t.id_pengguna = ? ORDER BY t.tanggal_transaksi DESC'
         );
-        if (!$query) kirimRespons(false, 'Query gagal disiapkan.', null, 500);
+        if (!$query) kirimRespons(false, 'Riwayat transaksi gagal disiapkan. Pastikan backend/migration.sql sudah diterapkan pada database cariez.', null, 500);
         $query->bind_param('i', $idPengguna);
     } else {
         // Semua transaksi (admin)
@@ -83,7 +83,7 @@ if ($method === 'GET') {
         if (!$query) kirimRespons(false, 'Query gagal disiapkan.', null, 500);
     }
 
-    if (!$query->execute()) kirimRespons(false, 'Data gagal diambil.', null, 500);
+    if (!$query->execute()) kirimRespons(false, 'Riwayat transaksi gagal dibaca. Pastikan backend/migration.sql sudah diterapkan pada database cariez.', null, 500);
     $hasil = $query->get_result();
     if (!$hasil) kirimRespons(false, 'Data gagal dibaca.', null, 500);
 

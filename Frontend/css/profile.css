@@ -707,12 +707,12 @@ input {
     cursor: wait;
 }
 
-<<<<<<< HEAD
 .profile-back:disabled,
 .profile-cancel:disabled {
     opacity: .6;
     cursor: wait;
-=======
+}
+
 @media (max-width: 759px) {
     .profile-page {
         padding: 22px 18px 36px;
@@ -813,7 +813,6 @@ input {
         padding: 8px 14px;
         font-size: 12px;
     }
->>>>>>> 9987611197fff5dd601471db3c4ad1ca4fa138ee
 }
 
 @media (min-width: 760px) {

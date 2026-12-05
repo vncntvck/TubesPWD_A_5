@@ -1,5 +1,6 @@
 (function () {
     'use strict';
+    function initializePurchaseHistoryPage() {
     var api = new URL('../backend/api/', window.location.href).href;
     var list = document.getElementById('historyList');
     var message = document.getElementById('historyMessage');
@@ -333,4 +334,11 @@
     window.setInterval(refreshWhenVisible, 30000);
     if (document.documentElement.classList.contains('auth-ready')) load();
     else if (document.documentElement.classList.contains('auth-error')) showAuthError({ detail: {} });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initializePurchaseHistoryPage, { once: true });
+    } else {
+        initializePurchaseHistoryPage();
+    }
 }());

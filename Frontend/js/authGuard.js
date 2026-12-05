@@ -140,7 +140,13 @@
                 arahkanKeLogin('Sesi Anda berakhir. Silakan masuk kembali.', true);
                 return null;
             }
-            if (!response.ok) throw new Error('Status sesi gagal diperiksa (' + response.status + ').');
+            if (!response.ok) {
+                return response.json().then(function (result) {
+                    throw new Error(result && result.pesan || 'Status sesi gagal diperiksa (' + response.status + ').');
+                }, function () {
+                    throw new Error('Status sesi gagal diperiksa (' + response.status + ').');
+                });
+            }
             return response.json();
         })
         .then(function (result) {

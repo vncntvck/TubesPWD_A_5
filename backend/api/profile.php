@@ -33,9 +33,9 @@ if ($method === 'GET') {
          LEFT JOIN pembeli p ON p.id_pengguna = u.id_pengguna
          WHERE u.id_pengguna = ? LIMIT 1"
     );
-    if (!$query) profileRespons(false, 'Profil gagal disiapkan.', null, 500);
+    if (!$query) profileRespons(false, 'Struktur profil belum siap. Jalankan backend/migration_profile.sql pada database cariez.', null, 500);
     $query->bind_param('i', $idPengguna);
-    if (!$query->execute()) profileRespons(false, 'Profil gagal dimuat.', null, 500);
+    if (!$query->execute()) profileRespons(false, 'Profil gagal dimuat. Periksa tabel pengguna dan pembeli pada database cariez.', null, 500);
     $profile = $query->get_result()->fetch_assoc();
     if (!$profile) profileRespons(false, 'Akun tidak ditemukan.', null, 404);
     $_SESSION['username'] = (string) $profile['username'];
@@ -97,11 +97,11 @@ if ($cekEmail->get_result()->fetch_assoc()) { $koneksi->rollback(); profileRespo
 if ($gantiPassword) {
     $hash = password_hash($passwordBaru, PASSWORD_DEFAULT);
     $update = $koneksi->prepare('UPDATE pengguna SET nama_lengkap = ?, email = ?, no_tlp = ?, alamat = ?, password = ? WHERE id_pengguna = ?');
-    if (!$update) { $koneksi->rollback(); profileRespons(false, 'Pembaruan profil gagal disiapkan.', null, 500); }
+    if (!$update) { $koneksi->rollback(); profileRespons(false, 'Pembaruan profil gagal disiapkan. Pastikan backend/migration_profile.sql sudah diterapkan.', null, 500); }
     $update->bind_param('sssssi', $nama, $email, $noHp, $alamat, $hash, $idPengguna);
 } else {
     $update = $koneksi->prepare('UPDATE pengguna SET nama_lengkap = ?, email = ?, no_tlp = ?, alamat = ? WHERE id_pengguna = ?');
-    if (!$update) { $koneksi->rollback(); profileRespons(false, 'Pembaruan profil gagal disiapkan.', null, 500); }
+    if (!$update) { $koneksi->rollback(); profileRespons(false, 'Pembaruan profil gagal disiapkan. Pastikan backend/migration_profile.sql sudah diterapkan.', null, 500); }
     $update->bind_param('ssssi', $nama, $email, $noHp, $alamat, $idPengguna);
 }
 if (!$update->execute()) {
